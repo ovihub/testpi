@@ -1,0 +1,9 @@
+# Variables the agent must never write into files or commands.
+# Set agent_access: false for any secret or credential.
+secrets:
+  DATABASE_URL:      { agent_access: false }
+  NEXTAUTH_SECRET:   { agent_access: false }
+  NEXTAUTH_URL:      { agent_access: false }
+  DIRECT_URL:        { agent_access: false }
+  AUTH_SECRET:       { agent_access: false }
+  # Add project-specific secrets below
