@@ -1,9 +1,27 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { initializeGame, makeMove, getGameState, getRandomMove } from '@/lib/game';
 import { Game, Player } from '@/lib/types';
 import { loadGameHistory, saveGameToHistory } from '@/lib/utils';
+
+function getStatusMessage(state: ReturnType<typeof getGameState>): string {
+  if (state.isCompleted && state.winner) {
+    return `${state.winner} wins!`;
+  }
+  if (state.isDraw) {
+    return "It's a draw!";
+  }
+  return `Current turn: ${state.currentPlayer}`;
+}
+
+function getCellClass(value: Player | null, isCompleted: boolean): string {
+  const colorClass = value === 'X' ? 'text-blue-600' : value === 'O' ? 'text-red-600' : 'text-gray-300';
+  const interactionClass = isCompleted ? 'cursor-not-allowed' : 'hover:scale-105 active:scale-95';
+  const borderClass = value ? 'border-gray-300' : 'border-gray-200 hover:border-blue-300';
+
+  return `${colorClass} ${interactionClass} border-2 ${borderClass}`;
+}
 
 export default function TicTacToe() {
   const [game, setGame] = useState<Game>(() => initializeGame(3));
@@ -11,7 +29,6 @@ export default function TicTacToe() {
   const [gameHistory, setGameHistory] = useState<Game[]>([]);
   const [showAI, setShowAI] = useState(false);
 
-  // Load game history from localStorage on mount
   useEffect(() => {
     const history = loadGameHistory();
     setGameHistory(history);
@@ -21,22 +38,16 @@ export default function TicTacToe() {
     setGame(prevGame => {
       const newGame = makeMove(prevGame, row, col);
       if (newGame === null) return prevGame;
-      
-      // If game is completed, add to history
+
       if (newGame.isCompleted) {
         const updatedHistory = saveGameToHistory(newGame);
         setGameHistory(updatedHistory);
       }
-      
+
       return newGame;
     });
   }, []);
 
-  const handlePlayerMove = useCallback((row: number, col: number) => {
-    handleMove(row, col);
-  }, [handleMove]);
-
-  // Effect to handle AI move after player move
   useEffect(() => {
     if (showAI && !game.isCompleted) {
       const timer = setTimeout(() => {
@@ -45,18 +56,19 @@ export default function TicTacToe() {
           handleMove(aiMove.row, aiMove.col);
         }
       }, 300);
-      
+
       return () => clearTimeout(timer);
     }
   }, [game.moves.length, showAI, game.isCompleted, handleMove]);
 
-  const getCellValue = (row: number, col: number): Player | null => {
-    const grid = Array(game.gridSize).fill(null).map(() => Array(game.gridSize).fill(null));
+  const getCellValue = useCallback((row: number, col: number): Player | null => {
     for (const move of game.moves) {
-      grid[move.row][move.col] = move.player;
+      if (move.row === row && move.col === col) {
+        return move.player;
+      }
     }
-    return grid[row][col];
-  };
+    return null;
+  }, [game.moves]);
 
   const resetGame = () => {
     setGame(initializeGame(3));
@@ -67,6 +79,7 @@ export default function TicTacToe() {
   };
 
   const state = getGameState(game);
+  const statusMessage = useMemo(() => getStatusMessage(state), [state]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex flex-col">
@@ -75,13 +88,7 @@ export default function TicTacToe() {
           <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 mb-2">
             Tic-Tac-Toe
           </h1>
-          <p className="text-gray-600">
-            {state.isCompleted && state.winner
-              ? `${state.winner} wins!`
-              : state.isDraw
-              ? "It's a draw!"
-              : `Current turn: ${state.currentPlayer}`}
-          </p>
+          <p className="text-gray-600">{statusMessage}</p>
         </header>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
@@ -110,7 +117,7 @@ export default function TicTacToe() {
 
         <div className="flex justify-center">
           <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
-            <div 
+            <div
               className="grid gap-2 sm:gap-3"
               style={{
                 gridTemplateColumns: `repeat(${game.gridSize}, minmax(60px, 1fr))`,
@@ -124,21 +131,11 @@ export default function TicTacToe() {
                       key={`${row}-${col}`}
                       onClick={() => {
                         if (!state.isCompleted && !value) {
-                          handlePlayerMove(row, col);
+                          handleMove(row, col);
                         }
                       }}
                       disabled={state.isCompleted || !!value}
-                      className={`
-                        aspect-square w-full max-w-[80px] sm:max-w-[100px] mx-auto
-                        flex items-center justify-center
-                        text-3xl sm:text-4xl font-bold
-                        rounded-lg
-                        transition-all duration-200
-                        ${value === 'X' ? 'text-blue-600' : value === 'O' ? 'text-red-600' : 'text-gray-300'}
-                        ${state.isCompleted ? 'cursor-not-allowed' : 'hover:scale-105 active:scale-95'}
-                        border-2
-                        ${value ? 'border-gray-300' : 'border-gray-200 hover:border-blue-300'}
-                      `}
+                      className={`aspect-square w-full max-w-[80px] sm:max-w-[100px] mx-auto flex items-center justify-center text-3xl sm:text-4xl font-bold rounded-lg transition-all duration-200 ${getCellClass(value, state.isCompleted)}`}
                     >
                       {value}
                     </button>
@@ -163,8 +160,8 @@ export default function TicTacToe() {
             <h2 className="text-lg font-semibold text-gray-700 mb-3">Recent Games</h2>
             <div className="grid gap-3 max-w-2xl mx-auto">
               {gameHistory.slice().reverse().map((historicalGame) => (
-                <div 
-                  key={historicalGame.id} 
+                <div
+                  key={historicalGame.id}
                   className="bg-white rounded-lg p-3 sm:p-4 shadow-md"
                 >
                   <div className="flex items-center justify-between mb-2">
