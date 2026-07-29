@@ -63,7 +63,7 @@ export function loadGameHistory(): Game[] {
       return [];
     }
 
-    return parsedHistory.filter(isGame);
+    return parsedHistory.filter(isGame).slice(-MAX_HISTORY);
   } catch {
     return [];
   }

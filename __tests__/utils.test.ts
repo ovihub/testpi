@@ -67,6 +67,15 @@ describe('Utils', () => {
 
       expect(loadGameHistory()).toEqual([validGame]);
     });
+
+    it('should load only the last 5 valid stored games', () => {
+      const storedGames = Array.from({ length: 7 }, () => createCompletedGame());
+      localStorage.setItem('tic-tac-toe-games', JSON.stringify(storedGames));
+
+      const history = loadGameHistory();
+
+      expect(history).toEqual(storedGames.slice(-5));
+    });
   });
 
   describe('saveGameToHistory', () => {
