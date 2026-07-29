@@ -67,6 +67,14 @@ describe('Next.js App Router structure', () => {
     expect(client).toContain('const statusMessage = getStatusMessage(state, isWaitingForAI);');
   });
 
+  it('announces turn and result changes without requiring visual scanning', () => {
+    const client = readProjectFile('app/TicTacToeClient.tsx');
+
+    expect(client).toContain('role="status"');
+    expect(client).toContain('aria-live="polite"');
+    expect(client).toContain('{statusMessage}');
+  });
+
   it('lets completed history cards restore a saved board', () => {
     const client = readProjectFile('app/TicTacToeClient.tsx');
 

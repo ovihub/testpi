@@ -237,7 +237,7 @@ export default function TicTacToeClient() {
           <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 mb-2">
             Tic-Tac-Toe
           </h1>
-          <p className="text-gray-600">{statusMessage}</p>
+          <p className="text-gray-600" role="status" aria-live="polite">{statusMessage}</p>
           <p className="mt-2 text-sm text-gray-500">{getQuickPlayInstructions(game.gridSize)}</p>
         </header>
 
