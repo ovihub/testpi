@@ -73,6 +73,10 @@ function getCellClass(value: Player | null, isCompleted: boolean): string {
   return `${colorClass} ${interactionClass} border-2 ${borderClass}`;
 }
 
+function getBoardAriaLabel(gridSize: GridSize): string {
+  return `${gridSize} by ${gridSize} tic-tac-toe board`;
+}
+
 function getCellAriaLabel(row: number, col: number, value: Player | null): string {
   const cellValue = value ?? 'empty';
 
@@ -273,6 +277,8 @@ export default function TicTacToeClient() {
           <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
             <div
               className="grid gap-2 sm:gap-3"
+              role="group"
+              aria-label={getBoardAriaLabel(game.gridSize)}
               style={{
                 gridTemplateColumns: `repeat(${game.gridSize}, minmax(60px, 1fr))`,
               }}
