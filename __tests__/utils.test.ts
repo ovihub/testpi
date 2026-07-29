@@ -200,16 +200,17 @@ describe('Utils', () => {
     });
 
     it('should preserve existing history when a new completed game cannot be serialized', () => {
-      const savedGame = createCompletedGame();
-      saveGameToHistory(savedGame);
+      const existingGame = createCompletedGame();
+      const unsavedGame = createCompletedGame();
+      saveGameToHistory(existingGame);
 
       jest.spyOn(JSON, 'stringify').mockImplementation(() => {
         throw new Error('serialization failed');
       });
 
-      const result = saveGameToHistory(createCompletedGame());
+      const result = saveGameToHistory(unsavedGame);
 
-      expect(result).toEqual([savedGame]);
+      expect(result).toEqual([existingGame]);
     });
   });
 

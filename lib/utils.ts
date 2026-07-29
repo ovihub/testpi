@@ -131,16 +131,16 @@ export function loadGameHistory(): Game[] {
 export function saveGameToHistory(game: Game): Game[] {
   if (typeof window === 'undefined') return [];
 
-  const savedGames = loadGameHistory();
+  const existingHistory = loadGameHistory();
 
   try {
     const gameWithCurrentResult = withCurrentGameResult(game);
 
     if (!gameWithCurrentResult.isCompleted) {
-      return savedGames;
+      return existingHistory;
     }
 
-    const historyWithoutCurrentGame = savedGames.filter(
+    const historyWithoutCurrentGame = existingHistory.filter(
       savedGame => savedGame.id !== gameWithCurrentResult.id
     );
     const updatedHistory = limitGameHistory([...historyWithoutCurrentGame, gameWithCurrentResult]);
@@ -148,7 +148,7 @@ export function saveGameToHistory(game: Game): Game[] {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedHistory));
     return updatedHistory;
   } catch {
-    return savedGames;
+    return existingHistory;
   }
 }
 
