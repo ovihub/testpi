@@ -5,7 +5,8 @@ import {
   makeMove, 
   initializeGame, 
   getGameState,
-  getRandomMove
+  getRandomMove,
+  getRandomMoveForPlayer
 } from '../lib/game';
 import { Game, Player, GridSize, CellValue } from '../lib/types';
 
@@ -227,6 +228,20 @@ describe('Tic-Tac-Toe Game Logic', () => {
       // After 2 moves, next player should be 'X'
       expect(state.currentPlayer).toBe('X');
       expect(state.moves).toHaveLength(2);
+    });
+  });
+
+  describe('getRandomMoveForPlayer', () => {
+    it('should only return a move when it is the requested player turn', () => {
+      const game = initializeGame(3);
+
+      expect(getRandomMoveForPlayer(game, 'O')).toBeNull();
+
+      const afterHumanMove = makeMove(game, 0, 0)!;
+      const aiMove = getRandomMoveForPlayer(afterHumanMove, 'O');
+
+      expect(aiMove).not.toBeNull();
+      expect(aiMove).not.toEqual({ row: 0, col: 0 });
     });
   });
 

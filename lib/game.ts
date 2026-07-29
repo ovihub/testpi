@@ -132,6 +132,14 @@ export function getGameState(game: Game): GameState {
   };
 }
 
+export function getRandomMoveForPlayer(game: Game, player: Player): CellPosition | null {
+  if (game.isCompleted || getCurrentPlayer(game.moves) !== player) {
+    return null;
+  }
+
+  return getRandomMove(game);
+}
+
 export function getRandomMove(game: Game): CellPosition | null {
   const grid = buildGridFromMoves(game.moves, game.gridSize);
   const emptyCells: CellPosition[] = [];

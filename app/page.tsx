@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { getGameState, getRandomMove, initializeGame, makeMove } from '@/lib/game';
+import { getGameState, getRandomMoveForPlayer, initializeGame, makeMove } from '@/lib/game';
 import { CellValue, Game, GameState, Player } from '@/lib/types';
 import { loadGameHistory, saveGameToHistory } from '@/lib/utils';
 
@@ -100,7 +100,7 @@ export default function TicTacToe() {
     }
 
     const timer = setTimeout(() => {
-      const aiMove = getRandomMove(game);
+      const aiMove = getRandomMoveForPlayer(game, 'O');
 
       if (aiMove) {
         handleMove(aiMove.row, aiMove.col);
