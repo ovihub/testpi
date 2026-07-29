@@ -1,84 +1,107 @@
-import { Game, GameState, Move, Player, GridSize, CellValue } from './types';
+import { CellValue, Game, GameState, GridSize, Move, Player } from './types';
+
+type CellPosition = {
+  row: number;
+  col: number;
+};
 
 export function createEmptyGrid(gridSize: GridSize): CellValue[][] {
-  return Array(gridSize).fill(null).map(() => Array(gridSize).fill(null));
+  return Array.from({ length: gridSize }, () => Array<CellValue>(gridSize).fill(null));
 }
 
 function buildGridFromMoves(moves: Move[], gridSize: GridSize): CellValue[][] {
   const grid = createEmptyGrid(gridSize);
+
   for (const move of moves) {
     grid[move.row][move.col] = move.player;
   }
+
   return grid;
 }
 
-function getCellValue(grid: CellValue[][], row: number, col: number): CellValue {
-  return grid[row][col];
+function getCurrentPlayer(moves: Move[]): Player {
+  return moves.length % 2 === 0 ? 'X' : 'O';
 }
 
-function checkLine(grid: CellValue[][], cells: { row: number; col: number }[]): Player | null {
-  const values = cells.map(c => getCellValue(grid, c.row, c.col));
-  if (values.every(cell => cell === 'X')) return 'X';
-  if (values.every(cell => cell === 'O')) return 'O';
-  return null;
+function isInBounds(row: number, col: number, gridSize: GridSize): boolean {
+  return row >= 0 && row < gridSize && col >= 0 && col < gridSize;
+}
+
+function isGridFull(grid: CellValue[][]): boolean {
+  return grid.every(row => row.every(cell => cell !== null));
+}
+
+function checkLine(grid: CellValue[][], cells: CellPosition[]): Player | null {
+  const firstCell = grid[cells[0].row][cells[0].col];
+
+  if (firstCell === null) {
+    return null;
+  }
+
+  const allCellsMatch = cells.every(cell => grid[cell.row][cell.col] === firstCell);
+  return allCellsMatch ? firstCell : null;
+}
+
+function getRowCells(row: number, gridSize: GridSize): CellPosition[] {
+  return Array.from({ length: gridSize }, (_, col) => ({ row, col }));
+}
+
+function getColumnCells(col: number, gridSize: GridSize): CellPosition[] {
+  return Array.from({ length: gridSize }, (_, row) => ({ row, col }));
 }
 
 export function checkWinner(grid: CellValue[][], gridSize: GridSize): Player | null {
-  // Check rows
-  for (let i = 0; i < gridSize; i++) {
-    const cells = Array.from({ length: gridSize }, (_, j) => ({ row: i, col: j }));
-    const winner = checkLine(grid, cells);
+  for (let row = 0; row < gridSize; row++) {
+    const winner = checkLine(grid, getRowCells(row, gridSize));
     if (winner) return winner;
   }
 
-  // Check columns
-  for (let j = 0; j < gridSize; j++) {
-    const cells = Array.from({ length: gridSize }, (_, i) => ({ row: i, col: j }));
-    const winner = checkLine(grid, cells);
+  for (let col = 0; col < gridSize; col++) {
+    const winner = checkLine(grid, getColumnCells(col, gridSize));
     if (winner) return winner;
   }
 
-  // Check diagonals
-  const diagonal1 = Array.from({ length: gridSize }, (_, i) => ({ row: i, col: i }));
-  const diagonal2 = Array.from({ length: gridSize }, (_, i) => ({ row: i, col: gridSize - 1 - i }));
+  const mainDiagonal = Array.from({ length: gridSize }, (_, index) => ({ row: index, col: index }));
+  const antiDiagonal = Array.from({ length: gridSize }, (_, index) => ({
+    row: index,
+    col: gridSize - 1 - index,
+  }));
 
-  const winner1 = checkLine(grid, diagonal1);
-  if (winner1) return winner1;
-  return checkLine(grid, diagonal2);
+  return checkLine(grid, mainDiagonal) ?? checkLine(grid, antiDiagonal);
 }
 
 export function isDraw(grid: CellValue[][], gridSize: GridSize): boolean {
-  if (checkWinner(grid, gridSize)) return false;
-  return !grid.some(row => row.some(cell => cell === null));
+  return checkWinner(grid, gridSize) === null && isGridFull(grid);
 }
 
 export function makeMove(game: Game, row: number, col: number): Game | null {
   const { moves, gridSize, isCompleted } = game;
 
-  if (isCompleted) return null;
-
-  if (row < 0 || row >= gridSize || col < 0 || col >= gridSize) return null;
+  if (isCompleted || !isInBounds(row, col, gridSize)) {
+    return null;
+  }
 
   const grid = buildGridFromMoves(moves, gridSize);
 
-  if (grid[row][col] !== null) return null;
+  if (grid[row][col] !== null) {
+    return null;
+  }
 
-  const currentPlayer = moves.length % 2 === 0 ? 'X' : 'O';
+  const currentPlayer = getCurrentPlayer(moves);
   const newMove: Move = { row, col, player: currentPlayer };
   const newMoves = [...moves, newMove];
 
   grid[row][col] = currentPlayer;
 
   const winner = checkWinner(grid, gridSize);
-  const draw = isDraw(grid, gridSize);
-  const completed = winner !== null || draw;
+  const draw = winner === null && isGridFull(grid);
 
   return {
     ...game,
     moves: newMoves,
     winner,
     isDraw: draw,
-    isCompleted: completed,
+    isCompleted: winner !== null || draw,
   };
 }
 
@@ -96,35 +119,34 @@ export function initializeGame(gridSize: GridSize = 3): Game {
 
 export function getGameState(game: Game): GameState {
   const grid = buildGridFromMoves(game.moves, game.gridSize);
-
-  const currentPlayer = game.moves.length % 2 === 0 ? 'X' : 'O';
   const winner = checkWinner(grid, game.gridSize);
-  const draw = isDraw(grid, game.gridSize);
-  const completed = winner !== null || draw || game.moves.length >= game.gridSize * game.gridSize;
+  const draw = winner === null && isGridFull(grid);
 
   return {
-    currentPlayer,
+    currentPlayer: getCurrentPlayer(game.moves),
     moves: game.moves,
     winner,
     isDraw: draw,
-    isCompleted: completed,
+    isCompleted: winner !== null || draw || game.moves.length >= game.gridSize * game.gridSize,
     gridSize: game.gridSize,
   };
 }
 
-export function getRandomMove(game: Game): { row: number; col: number } | null {
+export function getRandomMove(game: Game): CellPosition | null {
   const grid = buildGridFromMoves(game.moves, game.gridSize);
+  const emptyCells: CellPosition[] = [];
 
-  const emptyCells: { row: number; col: number }[] = [];
-  for (let i = 0; i < game.gridSize; i++) {
-    for (let j = 0; j < game.gridSize; j++) {
-      if (grid[i][j] === null) {
-        emptyCells.push({ row: i, col: j });
+  for (let row = 0; row < game.gridSize; row++) {
+    for (let col = 0; col < game.gridSize; col++) {
+      if (grid[row][col] === null) {
+        emptyCells.push({ row, col });
       }
     }
   }
 
-  if (emptyCells.length === 0) return null;
+  if (emptyCells.length === 0) {
+    return null;
+  }
 
   const randomIndex = Math.floor(Math.random() * emptyCells.length);
   return emptyCells[randomIndex];

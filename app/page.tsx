@@ -1,26 +1,71 @@
 'use client';
 
-import { useState, useCallback, useEffect, useMemo } from 'react';
-import { initializeGame, makeMove, getGameState, getRandomMove } from '@/lib/game';
-import { Game, Player } from '@/lib/types';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { getGameState, getRandomMove, initializeGame, makeMove } from '@/lib/game';
+import { CellValue, Game, GameState, Player } from '@/lib/types';
 import { loadGameHistory, saveGameToHistory } from '@/lib/utils';
 
-function getStatusMessage(state: ReturnType<typeof getGameState>): string {
+function getStatusMessage(state: GameState): string {
   if (state.isCompleted && state.winner) {
     return `${state.winner} wins!`;
   }
+
   if (state.isDraw) {
     return "It's a draw!";
   }
+
   return `Current turn: ${state.currentPlayer}`;
 }
 
+function getPlayerColorClass(value: Player | null): string {
+  if (value === 'X') {
+    return 'text-blue-600';
+  }
+
+  if (value === 'O') {
+    return 'text-red-600';
+  }
+
+  return 'text-gray-300';
+}
+
 function getCellClass(value: Player | null, isCompleted: boolean): string {
-  const colorClass = value === 'X' ? 'text-blue-600' : value === 'O' ? 'text-red-600' : 'text-gray-300';
+  const colorClass = getPlayerColorClass(value);
   const interactionClass = isCompleted ? 'cursor-not-allowed' : 'hover:scale-105 active:scale-95';
   const borderClass = value ? 'border-gray-300' : 'border-gray-200 hover:border-blue-300';
 
   return `${colorClass} ${interactionClass} border-2 ${borderClass}`;
+}
+
+function getHistoryResultLabel(game: Game): { label: string; className: string } {
+  if (game.isCompleted && game.winner) {
+    return {
+      label: `${game.winner} won`,
+      className: 'text-green-600 font-medium',
+    };
+  }
+
+  if (game.isDraw) {
+    return {
+      label: 'Draw',
+      className: 'text-gray-600',
+    };
+  }
+
+  return {
+    label: 'In progress',
+    className: 'text-gray-500',
+  };
+}
+
+function createMoveGrid(game: Game): CellValue[][] {
+  const grid = Array.from({ length: game.gridSize }, () => Array<CellValue>(game.gridSize).fill(null));
+
+  for (const move of game.moves) {
+    grid[move.row][move.col] = move.player;
+  }
+
+  return grid;
 }
 
 export default function TicTacToe() {
@@ -30,18 +75,19 @@ export default function TicTacToe() {
   const [showAI, setShowAI] = useState(false);
 
   useEffect(() => {
-    const history = loadGameHistory();
-    setGameHistory(history);
+    setGameHistory(loadGameHistory());
   }, []);
 
   const handleMove = useCallback((row: number, col: number) => {
     setGame(prevGame => {
       const newGame = makeMove(prevGame, row, col);
-      if (newGame === null) return prevGame;
+
+      if (newGame === null) {
+        return prevGame;
+      }
 
       if (newGame.isCompleted) {
-        const updatedHistory = saveGameToHistory(newGame);
-        setGameHistory(updatedHistory);
+        setGameHistory(saveGameToHistory(newGame));
       }
 
       return newGame;
@@ -49,26 +95,20 @@ export default function TicTacToe() {
   }, []);
 
   useEffect(() => {
-    if (showAI && !game.isCompleted) {
-      const timer = setTimeout(() => {
-        const aiMove = getRandomMove(game);
-        if (aiMove) {
-          handleMove(aiMove.row, aiMove.col);
-        }
-      }, 300);
-
-      return () => clearTimeout(timer);
+    if (!showAI || game.isCompleted) {
+      return;
     }
-  }, [game.moves.length, showAI, game.isCompleted, handleMove]);
 
-  const getCellValue = useCallback((row: number, col: number): Player | null => {
-    for (const move of game.moves) {
-      if (move.row === row && move.col === col) {
-        return move.player;
+    const timer = setTimeout(() => {
+      const aiMove = getRandomMove(game);
+
+      if (aiMove) {
+        handleMove(aiMove.row, aiMove.col);
       }
-    }
-    return null;
-  }, [game.moves]);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [game.moves.length, showAI, game.isCompleted, handleMove]);
 
   const resetGame = () => {
     setGame(initializeGame(3));
@@ -79,7 +119,11 @@ export default function TicTacToe() {
   };
 
   const state = getGameState(game);
-  const statusMessage = useMemo(() => getStatusMessage(state), [state]);
+  const statusMessage = getStatusMessage(state);
+  const boardRows = Array.from({ length: game.gridSize }, (_, row) => row);
+  const boardColumns = Array.from({ length: game.gridSize }, (_, col) => col);
+  const moveGrid = useMemo(() => createMoveGrid(game), [game]);
+  const recentGames = useMemo(() => gameHistory.slice().reverse(), [gameHistory]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex flex-col">
@@ -108,7 +152,7 @@ export default function TicTacToe() {
             <input
               type="checkbox"
               checked={showAI}
-              onChange={(e) => setShowAI(e.target.checked)}
+              onChange={(event) => setShowAI(event.target.checked)}
               className="w-4 h-4"
             />
             AI Mode
@@ -123,32 +167,29 @@ export default function TicTacToe() {
                 gridTemplateColumns: `repeat(${game.gridSize}, minmax(60px, 1fr))`,
               }}
             >
-              {Array(game.gridSize).fill(null).map((_, row) => {
-                return Array(game.gridSize).fill(null).map((_, col) => {
-                  const value = getCellValue(row, col);
+              {boardRows.map(row => (
+                boardColumns.map(col => {
+                  const value = moveGrid[row][col];
+
                   return (
                     <button
                       key={`${row}-${col}`}
-                      onClick={() => {
-                        if (!state.isCompleted && !value) {
-                          handleMove(row, col);
-                        }
-                      }}
+                      onClick={() => handleMove(row, col)}
                       disabled={state.isCompleted || !!value}
                       className={`aspect-square w-full max-w-[80px] sm:max-w-[100px] mx-auto flex items-center justify-center text-3xl sm:text-4xl font-bold rounded-lg transition-all duration-200 ${getCellClass(value, state.isCompleted)}`}
                     >
                       {value}
                     </button>
                   );
-                });
-              })}
+                })
+              ))}
             </div>
           </div>
         </div>
 
         <div className="mt-6 sm:mt-8 text-center">
           <button
-            onClick={() => setShowGameHistory(!showGameHistory)}
+            onClick={() => setShowGameHistory(prevShowGameHistory => !prevShowGameHistory)}
             className="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors"
           >
             {showGameHistory ? 'Hide History' : `View Game History (${gameHistory.length})`}
@@ -159,32 +200,28 @@ export default function TicTacToe() {
           <div className="mt-4 sm:mt-6">
             <h2 className="text-lg font-semibold text-gray-700 mb-3">Recent Games</h2>
             <div className="grid gap-3 max-w-2xl mx-auto">
-              {gameHistory.slice().reverse().map((historicalGame) => (
-                <div
-                  key={historicalGame.id}
-                  className="bg-white rounded-lg p-3 sm:p-4 shadow-md"
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm text-gray-500">
-                      {new Date(historicalGame.createdAt).toLocaleString()}
-                    </span>
-                    <span className="text-sm font-medium text-gray-600">
-                      {historicalGame.gridSize}x{historicalGame.gridSize}
-                    </span>
-                  </div>
-                  <div className="text-center">
-                    {historicalGame.isCompleted && historicalGame.winner ? (
-                      <span className="text-green-600 font-medium">
-                        {historicalGame.winner} won
+              {recentGames.map((historicalGame) => {
+                const result = getHistoryResultLabel(historicalGame);
+
+                return (
+                  <div
+                    key={historicalGame.id}
+                    className="bg-white rounded-lg p-3 sm:p-4 shadow-md"
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm text-gray-500">
+                        {new Date(historicalGame.createdAt).toLocaleString()}
                       </span>
-                    ) : historicalGame.isDraw ? (
-                      <span className="text-gray-600">Draw</span>
-                    ) : (
-                      <span className="text-gray-500">In progress</span>
-                    )}
+                      <span className="text-sm font-medium text-gray-600">
+                        {historicalGame.gridSize}x{historicalGame.gridSize}
+                      </span>
+                    </div>
+                    <div className="text-center">
+                      <span className={result.className}>{result.label}</span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
