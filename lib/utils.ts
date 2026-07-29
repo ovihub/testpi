@@ -38,12 +38,12 @@ function getExpectedMovePlayer(moveIndex: number): Player {
   return moveIndex % 2 === 0 ? 'X' : 'O';
 }
 
-function isFullGrid(grid: CellValue[][]): boolean {
+function isGridFull(grid: CellValue[][]): boolean {
   return grid.every(row => row.every(cell => cell !== null));
 }
 
-function isCompletedGrid(grid: CellValue[][], gridSize: GridSize): boolean {
-  return checkWinner(grid, gridSize) !== null || isFullGrid(grid);
+function hasCompletedGameState(grid: CellValue[][], gridSize: GridSize): boolean {
+  return checkWinner(grid, gridSize) !== null || isGridFull(grid);
 }
 
 function hasValidMoves(value: unknown, gridSize: GridSize): value is Move[] {
@@ -51,7 +51,6 @@ function hasValidMoves(value: unknown, gridSize: GridSize): value is Move[] {
     return false;
   }
 
-  const occupiedCells = new Set<number>();
   const grid = createEmptyGrid(gridSize);
 
   for (const [moveIndex, move] of value.entries()) {
@@ -64,16 +63,14 @@ function hasValidMoves(value: unknown, gridSize: GridSize): value is Move[] {
       return false;
     }
 
-    const cellIndex = move.row * gridSize + move.col;
-
-    if (occupiedCells.has(cellIndex)) {
+    if (grid[move.row][move.col] !== null) {
       return false;
     }
 
-    occupiedCells.add(cellIndex);
     grid[move.row][move.col] = move.player;
 
-    if (moveIndex < value.length - 1 && isCompletedGrid(grid, gridSize)) {
+    const hasRemainingMoves = moveIndex < value.length - 1;
+    if (hasRemainingMoves && hasCompletedGameState(grid, gridSize)) {
       return false;
     }
   }
