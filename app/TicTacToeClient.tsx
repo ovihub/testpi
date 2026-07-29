@@ -98,28 +98,29 @@ function getHistoryResultLabel(game: Game): HistoryResultLabel {
 
 function RecentGameCard({ game, onRestoreGame }: RecentGameCardProps) {
   const result = getHistoryResultLabel(game);
+  const createdAtLabel = new Date(game.createdAt).toLocaleString();
 
   return (
     <button
       type="button"
       onClick={() => onRestoreGame(game)}
       className="w-full text-left bg-white rounded-lg p-3 sm:p-4 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow"
-      aria-label={`Restore saved board from ${new Date(game.createdAt).toLocaleString()}`}
+      aria-label={`Restore saved board from ${createdAtLabel}`}
     >
-      <div className="flex items-center justify-between mb-2">
+      <span className="flex items-center justify-between mb-2">
         <span className="text-sm text-gray-500">
-          {new Date(game.createdAt).toLocaleString()}
+          {createdAtLabel}
         </span>
         <span className="text-sm font-medium text-gray-600">
           {game.gridSize}x{game.gridSize}
         </span>
-      </div>
-      <div className="text-center">
+      </span>
+      <span className="block text-center">
         <span className={result.className}>{result.label}</span>
-        <p className="mt-1 text-xs text-gray-500" aria-label="Move count">
+        <span className="block mt-1 text-xs text-gray-500" aria-label="Move count">
           {game.moves.length} moves
-        </p>
-      </div>
+        </span>
+      </span>
     </button>
   );
 }
