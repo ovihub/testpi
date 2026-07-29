@@ -91,6 +91,14 @@ export function isDraw(grid: CellValue[][], gridSize: GridSize): boolean {
   return checkWinner(grid, gridSize) === null && isGridFull(grid);
 }
 
+export function makePlayerMove(game: Game, row: number, col: number, player: Player): Game | null {
+  if (getCurrentPlayer(game.moves) !== player) {
+    return null;
+  }
+
+  return makeMove(game, row, col);
+}
+
 export function makeMove(game: Game, row: number, col: number): Game | null {
   const { moves, gridSize, isCompleted } = game;
 

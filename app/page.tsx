@@ -7,6 +7,7 @@ import {
   getRandomMoveForPlayer,
   initializeGame,
   makeMove,
+  makePlayerMove,
 } from '@/lib/game';
 import type { Game, GameState, Player } from '@/lib/types';
 import { loadGameHistory, saveGameToHistory } from '@/lib/utils';
@@ -74,21 +75,31 @@ export default function TicTacToe() {
     setGameHistory(loadGameHistory());
   }, []);
 
-  const handleMove = useCallback((row: number, col: number) => {
-    setGame(prevGame => {
-      const newGame = makeMove(prevGame, row, col);
+  const applyMove = useCallback((nextGame: Game | null, previousGame: Game) => {
+    if (nextGame === null) {
+      return previousGame;
+    }
 
-      if (newGame === null) {
-        return prevGame;
-      }
+    if (nextGame.isCompleted) {
+      setGameHistory(saveGameToHistory(nextGame));
+    }
 
-      if (newGame.isCompleted) {
-        setGameHistory(saveGameToHistory(newGame));
-      }
-
-      return newGame;
-    });
+    return nextGame;
   }, []);
+
+  const handleCellClick = useCallback((row: number, col: number) => {
+    setGame(prevGame => {
+      const nextGame = showAI
+        ? makePlayerMove(prevGame, row, col, 'X')
+        : makeMove(prevGame, row, col);
+
+      return applyMove(nextGame, prevGame);
+    });
+  }, [applyMove, showAI]);
+
+  const handleAIMove = useCallback((row: number, col: number) => {
+    setGame(prevGame => applyMove(makePlayerMove(prevGame, row, col, 'O'), prevGame));
+  }, [applyMove]);
 
   useEffect(() => {
     if (!showAI || game.isCompleted) {
@@ -99,12 +110,12 @@ export default function TicTacToe() {
       const aiMove = getRandomMoveForPlayer(game, 'O');
 
       if (aiMove) {
-        handleMove(aiMove.row, aiMove.col);
+        handleAIMove(aiMove.row, aiMove.col);
       }
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [game.moves.length, showAI, game.isCompleted, handleMove]);
+  }, [game.moves.length, showAI, game.isCompleted, handleAIMove]);
 
   const resetGame = () => {
     setGame(initializeGame(3));
@@ -123,6 +134,7 @@ export default function TicTacToe() {
     [game.moves, game.gridSize]
   );
   const recentGames = useMemo(() => gameHistory.slice().reverse(), [gameHistory]);
+  const isWaitingForAI = showAI && state.currentPlayer === 'O' && !state.isCompleted;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex flex-col">
@@ -173,8 +185,8 @@ export default function TicTacToe() {
                   return (
                     <button
                       key={`${row}-${col}`}
-                      onClick={() => handleMove(row, col)}
-                      disabled={state.isCompleted || !!value}
+                      onClick={() => handleCellClick(row, col)}
+                      disabled={state.isCompleted || isWaitingForAI || !!value}
                       className={`aspect-square w-full max-w-[80px] sm:max-w-[100px] mx-auto flex items-center justify-center text-3xl sm:text-4xl font-bold rounded-lg transition-all duration-200 ${getCellClass(value, state.isCompleted)}`}
                     >
                       {value}

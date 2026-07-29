@@ -3,6 +3,7 @@ import {
   checkWinner, 
   isDraw, 
   makeMove, 
+  makePlayerMove,
   initializeGame, 
   getGameState,
   getRandomMove,
@@ -106,6 +107,19 @@ describe('Tic-Tac-Toe Game Logic', () => {
         [null, null, 'O'],
       ];
       expect(isDraw(grid, 3)).toBe(false);
+    });
+  });
+
+  describe('makePlayerMove', () => {
+    it('should reject a move when the requested player is not the current turn', () => {
+      const game = initializeGame(3);
+
+      expect(makePlayerMove(game, 0, 0, 'O')).toBeNull();
+
+      const afterXMove = makePlayerMove(game, 0, 0, 'X');
+      expect(afterXMove).not.toBeNull();
+      expect(afterXMove!.moves[0]).toEqual({ row: 0, col: 0, player: 'X' });
+      expect(makePlayerMove(afterXMove!, 0, 1, 'X')).toBeNull();
     });
   });
 
