@@ -59,6 +59,14 @@ describe('Next.js App Router structure', () => {
     expect(client).toContain('recentGames.length === 0');
   });
 
+  it('shows a clear waiting message while the random AI is choosing a move', () => {
+    const client = readProjectFile('app/TicTacToeClient.tsx');
+
+    expect(client).toContain('function getStatusMessage(state: GameState, isWaitingForAI: boolean): string');
+    expect(client).toContain("return 'AI is choosing a move…';");
+    expect(client).toContain('const statusMessage = getStatusMessage(state, isWaitingForAI);');
+  });
+
   it('lets completed history cards restore a saved board', () => {
     const client = readProjectFile('app/TicTacToeClient.tsx');
 

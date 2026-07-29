@@ -37,13 +37,17 @@ function getQuickPlayInstructions(gridSize: GridSize): string {
   return `Get ${gridSize} in a row to win. X always starts.`;
 }
 
-function getStatusMessage(state: GameState): string {
+function getStatusMessage(state: GameState, isWaitingForAI: boolean): string {
   if (state.isCompleted && state.winner) {
     return `${state.winner} wins!`;
   }
 
   if (state.isDraw) {
     return "It's a draw!";
+  }
+
+  if (isWaitingForAI) {
+    return 'AI is choosing a move…';
   }
 
   return `Current turn: ${state.currentPlayer}`;
@@ -214,7 +218,7 @@ export default function TicTacToeClient() {
     setShowGameHistory(false);
   };
 
-  const statusMessage = getStatusMessage(state);
+  const statusMessage = getStatusMessage(state, isWaitingForAI);
   const moveGrid = useMemo(
     () => createGridFromMoves(game.moves, game.gridSize),
     [game.moves, game.gridSize]
