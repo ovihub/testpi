@@ -1,4 +1,4 @@
-import { Game } from './types';
+import type { Game } from './types';
 
 const STORAGE_KEY = 'tic-tac-toe-games';
 const MAX_HISTORY = 5;
