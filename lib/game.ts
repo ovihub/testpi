@@ -161,7 +161,10 @@ export function getGameState(game: Game): GameState {
 }
 
 export function getRandomMoveForPlayer(game: Game, player: Player): CellPosition | null {
-  if (game.isCompleted || !isPlayerTurn(game, player)) {
+  const grid = createGridFromMoves(game.moves, game.gridSize);
+  const existingResult = getGameResult(grid, game.gridSize);
+
+  if (game.isCompleted || existingResult.isCompleted || !isPlayerTurn(game, player)) {
     return null;
   }
 

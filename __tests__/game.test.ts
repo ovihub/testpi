@@ -274,6 +274,23 @@ describe('Tic-Tac-Toe Game Logic', () => {
       expect(aiMove).not.toBeNull();
       expect(aiMove).not.toEqual({ row: 0, col: 0 });
     });
+
+    it('should reject random player moves when existing moves already complete the game', () => {
+      const staleIncompleteGame: Game = {
+        ...initializeGame(3),
+        moves: [
+          { row: 0, col: 0, player: 'X' },
+          { row: 1, col: 0, player: 'O' },
+          { row: 0, col: 1, player: 'X' },
+          { row: 1, col: 1, player: 'O' },
+          { row: 0, col: 2, player: 'X' },
+        ],
+        winner: null,
+        isCompleted: false,
+      };
+
+      expect(getRandomMoveForPlayer(staleIncompleteGame, 'O')).toBeNull();
+    });
   });
 
   describe('getRandomMove', () => {
