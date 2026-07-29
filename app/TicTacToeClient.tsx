@@ -53,6 +53,12 @@ function getCellClass(value: Player | null, isCompleted: boolean): string {
   return `${colorClass} ${interactionClass} border-2 ${borderClass}`;
 }
 
+function getCellAriaLabel(row: number, col: number, value: Player | null): string {
+  const cellValue = value ?? 'empty';
+
+  return `Row ${row + 1}, column ${col + 1}, ${cellValue}`;
+}
+
 function getHistoryResultLabel(game: Game): HistoryResultLabel {
   if (game.isCompleted && game.winner) {
     return {
@@ -206,6 +212,7 @@ export default function TicTacToeClient() {
                     key={`${row}-${col}`}
                     onClick={() => handleCellClick(row, col)}
                     disabled={isCellDisabled}
+                    aria-label={getCellAriaLabel(row, col, value)}
                     className={`aspect-square w-full max-w-[80px] sm:max-w-[100px] mx-auto flex items-center justify-center text-3xl sm:text-4xl font-bold rounded-lg transition-all duration-200 ${getCellClass(value, state.isCompleted)}`}
                   >
                     {value}

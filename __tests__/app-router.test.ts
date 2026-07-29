@@ -14,4 +14,12 @@ describe('Next.js App Router structure', () => {
     expect(page).toContain("import TicTacToeClient from './TicTacToeClient';");
     expect(client.startsWith("'use client';")).toBe(true);
   });
+
+  it('labels board cells for accessible quick play', () => {
+    const client = readProjectFile('app/TicTacToeClient.tsx');
+
+    expect(client).toContain('function getCellAriaLabel(row: number, col: number, value: Player | null): string');
+    expect(client).toContain('return `Row ${row + 1}, column ${col + 1}, ${cellValue}`;');
+    expect(client).toContain('aria-label={getCellAriaLabel(row, col, value)}');
+  });
 });
