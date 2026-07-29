@@ -79,7 +79,12 @@ export function loadGameHistory(): Game[] {
       return [];
     }
 
-    return limitGameHistory(parsedHistory.filter(isGame));
+    return limitGameHistory(
+      parsedHistory
+        .filter(isGame)
+        .map(withCalculatedResult)
+        .filter(game => game.isCompleted)
+    );
   } catch {
     return [];
   }
