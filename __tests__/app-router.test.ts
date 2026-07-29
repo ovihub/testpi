@@ -22,4 +22,11 @@ describe('Next.js App Router structure', () => {
     expect(client).toContain('return `Row ${row + 1}, column ${col + 1}, ${cellValue}`;');
     expect(client).toContain('aria-label={getCellAriaLabel(row, col, value)}');
   });
+
+  it('shows an empty completed-game history state', () => {
+    const client = readProjectFile('app/TicTacToeClient.tsx');
+
+    expect(client).toContain('No completed games yet. Finish a match to save it here.');
+    expect(client).toContain('recentGames.length === 0');
+  });
 });

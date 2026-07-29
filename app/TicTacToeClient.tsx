@@ -236,28 +236,34 @@ export default function TicTacToeClient() {
           <div className="mt-4 sm:mt-6">
             <h2 className="text-lg font-semibold text-gray-700 mb-3">Recent Games</h2>
             <div className="grid gap-3 max-w-2xl mx-auto">
-              {recentGames.map((historicalGame) => {
-                const result = getHistoryResultLabel(historicalGame);
+              {recentGames.length === 0 ? (
+                <p className="bg-white rounded-lg p-3 sm:p-4 shadow-md text-center text-gray-500">
+                  No completed games yet. Finish a match to save it here.
+                </p>
+              ) : (
+                recentGames.map((historicalGame) => {
+                  const result = getHistoryResultLabel(historicalGame);
 
-                return (
-                  <div
-                    key={historicalGame.id}
-                    className="bg-white rounded-lg p-3 sm:p-4 shadow-md"
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm text-gray-500">
-                        {new Date(historicalGame.createdAt).toLocaleString()}
-                      </span>
-                      <span className="text-sm font-medium text-gray-600">
-                        {historicalGame.gridSize}x{historicalGame.gridSize}
-                      </span>
+                  return (
+                    <div
+                      key={historicalGame.id}
+                      className="bg-white rounded-lg p-3 sm:p-4 shadow-md"
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-500">
+                          {new Date(historicalGame.createdAt).toLocaleString()}
+                        </span>
+                        <span className="text-sm font-medium text-gray-600">
+                          {historicalGame.gridSize}x{historicalGame.gridSize}
+                        </span>
+                      </div>
+                      <div className="text-center">
+                        <span className={result.className}>{result.label}</span>
+                      </div>
                     </div>
-                    <div className="text-center">
-                      <span className={result.className}>{result.label}</span>
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
           </div>
         )}
