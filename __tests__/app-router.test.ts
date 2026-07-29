@@ -31,6 +31,14 @@ describe('Next.js App Router structure', () => {
     expect(client).toContain('{getQuickPlayInstructions(game.gridSize)}');
   });
 
+  it('constrains the responsive app shell while keeping controls mobile-first', () => {
+    const client = readProjectFile('app/TicTacToeClient.tsx');
+
+    expect(client).toContain('p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full');
+    expect(client).toContain('flex flex-col sm:flex-row gap-4 justify-center mb-6');
+    expect(client).toContain('max-w-[80px] sm:max-w-[100px]');
+  });
+
   it('shows an empty completed-game history state', () => {
     const client = readProjectFile('app/TicTacToeClient.tsx');
 
