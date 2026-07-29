@@ -71,6 +71,25 @@ describe('Utils', () => {
       expect(loadGameHistory()).toEqual([validGame]);
     });
 
+    it('should load games whose moves are complete even when stored flags are stale', () => {
+      const staleCompletedGame: Game = {
+        ...createCompletedGame(),
+        winner: null,
+        isDraw: false,
+        isCompleted: false,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([staleCompletedGame]));
+
+      expect(loadGameHistory()).toEqual([
+        {
+          ...staleCompletedGame,
+          winner: 'X',
+          isDraw: false,
+          isCompleted: true,
+        },
+      ]);
+    });
+
     it('should load only the last 5 valid stored games', () => {
       const olderGames = Array.from({ length: 2 }, () => createCompletedGame());
       const expectedGames = Array.from({ length: 5 }, () => createCompletedGame());
