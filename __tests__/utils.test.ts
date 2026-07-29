@@ -2,17 +2,25 @@ import { initializeGame, makeMove } from '../lib/game';
 import type { Game } from '../lib/types';
 import { clearGameHistory, loadGameHistory, saveGameToHistory } from '../lib/utils';
 
+const COMPLETED_GAME_MOVES = [
+  { row: 0, col: 0 },
+  { row: 1, col: 0 },
+  { row: 0, col: 1 },
+  { row: 1, col: 1 },
+  { row: 0, col: 2 },
+];
+
 function createCompletedGame(): Game {
   let game = initializeGame(3);
 
-  for (const move of [
-    { row: 0, col: 0 },
-    { row: 1, col: 0 },
-    { row: 0, col: 1 },
-    { row: 1, col: 1 },
-    { row: 0, col: 2 },
-  ]) {
-    game = makeMove(game, move.row, move.col)!;
+  for (const { row, col } of COMPLETED_GAME_MOVES) {
+    const nextGame = makeMove(game, row, col);
+
+    if (nextGame === null) {
+      throw new Error(`Failed to create completed game with move (${row}, ${col})`);
+    }
+
+    game = nextGame;
   }
 
   return game;
