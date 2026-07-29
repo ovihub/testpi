@@ -18,6 +18,8 @@ describe('Next.js App Router structure', () => {
   it('labels board cells for accessible quick play', () => {
     const client = readProjectFile('app/TicTacToeClient.tsx');
 
-    expect(client).toContain('aria-label={`Row ${row + 1}, column ${col + 1}');
+    expect(client).toContain('function getCellAriaLabel(row: number, col: number, value: Player | null): string');
+    expect(client).toContain('return `Row ${row + 1}, column ${col + 1}, ${cellValue}`;');
+    expect(client).toContain('aria-label={getCellAriaLabel(row, col, value)}');
   });
 });
