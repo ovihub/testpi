@@ -23,10 +23,12 @@ type HistoryResultLabel = {
 
 type RecentGameCardProps = {
   game: Game;
+  onRestoreGame: (game: Game) => void;
 };
 
 type RecentGamesListProps = {
   recentGames: Game[];
+  onRestoreGame: (game: Game) => void;
 };
 
 const EMPTY_GAME_HISTORY_MESSAGE = 'No completed games yet. Finish a match to save it here.';
@@ -94,11 +96,16 @@ function getHistoryResultLabel(game: Game): HistoryResultLabel {
   };
 }
 
-function RecentGameCard({ game }: RecentGameCardProps) {
+function RecentGameCard({ game, onRestoreGame }: RecentGameCardProps) {
   const result = getHistoryResultLabel(game);
 
   return (
-    <div className="bg-white rounded-lg p-3 sm:p-4 shadow-md">
+    <button
+      type="button"
+      onClick={() => onRestoreGame(game)}
+      className="w-full text-left bg-white rounded-lg p-3 sm:p-4 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow"
+      aria-label={`Restore saved board from ${new Date(game.createdAt).toLocaleString()}`}
+    >
       <div className="flex items-center justify-between mb-2">
         <span className="text-sm text-gray-500">
           {new Date(game.createdAt).toLocaleString()}
@@ -113,11 +120,11 @@ function RecentGameCard({ game }: RecentGameCardProps) {
           {game.moves.length} moves
         </p>
       </div>
-    </div>
+    </button>
   );
 }
 
-function RecentGamesList({ recentGames }: RecentGamesListProps) {
+function RecentGamesList({ recentGames, onRestoreGame }: RecentGamesListProps) {
   if (recentGames.length === 0) {
     return (
       <p className="bg-white rounded-lg p-3 sm:p-4 shadow-md text-center text-gray-500">
@@ -127,7 +134,7 @@ function RecentGamesList({ recentGames }: RecentGamesListProps) {
   }
 
   return recentGames.map((game) => (
-    <RecentGameCard key={game.id} game={game} />
+    <RecentGameCard key={game.id} game={game} onRestoreGame={onRestoreGame} />
   ));
 }
 
@@ -199,6 +206,11 @@ export default function TicTacToeClient() {
       : DEFAULT_GRID_SIZE;
 
     setGame(initializeGame(nextGridSize));
+  };
+
+  const restoreSavedGame = (savedGame: Game) => {
+    setGame(savedGame);
+    setShowGameHistory(false);
   };
 
   const statusMessage = getStatusMessage(state);
@@ -288,7 +300,7 @@ export default function TicTacToeClient() {
           <div className="mt-4 sm:mt-6">
             <h2 className="text-lg font-semibold text-gray-700 mb-3">Recent Games</h2>
             <div className="grid gap-3 max-w-2xl mx-auto">
-              <RecentGamesList recentGames={recentGames} />
+              <RecentGamesList recentGames={recentGames} onRestoreGame={restoreSavedGame} />
             </div>
           </div>
         )}
