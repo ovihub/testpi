@@ -101,6 +101,25 @@ describe('Utils', () => {
       expect(loadGameHistory()).toEqual([validGame]);
     });
 
+    it('should ignore stored games with moves after the match was already completed', () => {
+      const validGame = createCompletedGame();
+      const gameWithMoveAfterWin: Game = {
+        ...validGame,
+        id: 'move-after-win-game',
+        moves: [
+          { row: 0, col: 0, player: 'X' },
+          { row: 1, col: 0, player: 'O' },
+          { row: 0, col: 1, player: 'X' },
+          { row: 1, col: 1, player: 'O' },
+          { row: 0, col: 2, player: 'X' },
+          { row: 2, col: 2, player: 'O' },
+        ],
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([validGame, gameWithMoveAfterWin]));
+
+      expect(loadGameHistory()).toEqual([validGame]);
+    });
+
     it('should load games whose moves are complete even when stored flags are stale', () => {
       const staleCompletedGame: Game = {
         ...createCompletedGame(),

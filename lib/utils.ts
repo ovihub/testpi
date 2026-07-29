@@ -1,5 +1,5 @@
-import { getGameState } from './game';
-import type { Game, GridSize, Move, Player } from './types';
+import { checkWinner, createEmptyGrid, getGameState } from './game';
+import type { CellValue, Game, GridSize, Move, Player } from './types';
 
 const STORAGE_KEY = 'tic-tac-toe-games';
 const MAX_HISTORY = 5;
@@ -38,12 +38,20 @@ function getExpectedMovePlayer(moveIndex: number): Player {
   return moveIndex % 2 === 0 ? 'X' : 'O';
 }
 
+function isGridFull(grid: CellValue[][]): boolean {
+  return grid.every(row => row.every(cell => cell !== null));
+}
+
+function hasCompletedGameState(grid: CellValue[][], gridSize: GridSize): boolean {
+  return checkWinner(grid, gridSize) !== null || isGridFull(grid);
+}
+
 function hasValidMoves(value: unknown, gridSize: GridSize): value is Move[] {
   if (!Array.isArray(value)) {
     return false;
   }
 
-  const occupiedCells = new Set<number>();
+  const grid = createEmptyGrid(gridSize);
 
   for (const [moveIndex, move] of value.entries()) {
     if (!isMove(move, gridSize)) {
@@ -55,13 +63,16 @@ function hasValidMoves(value: unknown, gridSize: GridSize): value is Move[] {
       return false;
     }
 
-    const cellIndex = move.row * gridSize + move.col;
-
-    if (occupiedCells.has(cellIndex)) {
+    if (grid[move.row][move.col] !== null) {
       return false;
     }
 
-    occupiedCells.add(cellIndex);
+    grid[move.row][move.col] = move.player;
+
+    const hasRemainingMoves = moveIndex < value.length - 1;
+    if (hasRemainingMoves && hasCompletedGameState(grid, gridSize)) {
+      return false;
+    }
   }
 
   return true;
