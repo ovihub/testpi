@@ -70,9 +70,9 @@ function getPlayerColorClass(value: Player | null): string {
   return 'text-gray-300';
 }
 
-function getCellClass(value: Player | null, isCompleted: boolean): string {
+function getCellClass(value: Player | null, isDisabled: boolean): string {
   const colorClass = getPlayerColorClass(value);
-  const interactionClass = isCompleted ? 'cursor-not-allowed' : 'hover:scale-105 active:scale-95';
+  const interactionClass = isDisabled ? 'cursor-not-allowed' : 'hover:scale-105 active:scale-95';
   const borderClass = value ? 'border-gray-300' : 'border-gray-200 hover:border-blue-300';
 
   return `${colorClass} ${interactionClass} border-2 ${borderClass}`;
@@ -304,7 +304,7 @@ export default function TicTacToeClient() {
                     onClick={() => handleCellClick(row, col)}
                     disabled={isCellDisabled}
                     aria-label={getCellAriaLabel(row, col, value)}
-                    className={`aspect-square w-full max-w-[80px] sm:max-w-[100px] mx-auto flex items-center justify-center text-3xl sm:text-4xl font-bold rounded-lg transition-all duration-200 ${getCellClass(value, state.isCompleted)}`}
+                    className={`aspect-square w-full max-w-[80px] sm:max-w-[100px] mx-auto flex items-center justify-center text-3xl sm:text-4xl font-bold rounded-lg transition-all duration-200 ${getCellClass(value, isCellDisabled)}`}
                   >
                     {value}
                   </button>
