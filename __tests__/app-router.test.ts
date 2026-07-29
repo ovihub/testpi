@@ -1,8 +1,8 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-function readProjectFile(path: string): string {
-  return readFileSync(join(process.cwd(), path), 'utf8');
+function readProjectFile(relativePath: string): string {
+  return readFileSync(join(process.cwd(), relativePath), 'utf8');
 }
 
 describe('Next.js App Router structure', () => {

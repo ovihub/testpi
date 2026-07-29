@@ -12,6 +12,15 @@ import {
 import type { Game, GameState, Player } from '@/lib/types';
 import { loadGameHistory, saveGameToHistory } from '@/lib/utils';
 
+const DEFAULT_GRID_SIZE = 3;
+const ALTERNATE_GRID_SIZE = 4;
+const AI_MOVE_DELAY_MS = 300;
+
+type HistoryResultLabel = {
+  label: string;
+  className: string;
+};
+
 function getStatusMessage(state: GameState): string {
   if (state.isCompleted && state.winner) {
     return `${state.winner} wins!`;
@@ -44,7 +53,7 @@ function getCellClass(value: Player | null, isCompleted: boolean): string {
   return `${colorClass} ${interactionClass} border-2 ${borderClass}`;
 }
 
-function getHistoryResultLabel(game: Game): { label: string; className: string } {
+function getHistoryResultLabel(game: Game): HistoryResultLabel {
   if (game.isCompleted && game.winner) {
     return {
       label: `${game.winner} won`,
@@ -65,46 +74,47 @@ function getHistoryResultLabel(game: Game): { label: string; className: string }
   };
 }
 
-export default function TicTacToe() {
-  const [game, setGame] = useState<Game>(() => initializeGame(3));
+export default function TicTacToeClient() {
+  const [game, setGame] = useState<Game>(() => initializeGame(DEFAULT_GRID_SIZE));
   const [showGameHistory, setShowGameHistory] = useState(false);
   const [gameHistory, setGameHistory] = useState<Game[]>([]);
-  const [showAI, setShowAI] = useState(false);
+  const [isAIModeEnabled, setIsAIModeEnabled] = useState(false);
 
   useEffect(() => {
     setGameHistory(loadGameHistory());
   }, []);
 
   const state = getGameState(game);
-  const isWaitingForAI = showAI && state.currentPlayer === 'O' && !state.isCompleted;
+  const isWaitingForAI = isAIModeEnabled && state.currentPlayer === 'O' && !state.isCompleted;
 
-  const applyValidatedMove = useCallback((validatedGame: Game | null, currentGame: Game) => {
-    if (validatedGame === null) {
+  const applyMoveResult = useCallback((nextGame: Game | null, currentGame: Game) => {
+    if (nextGame === null) {
       return currentGame;
     }
 
-    if (validatedGame.isCompleted) {
-      setGameHistory(saveGameToHistory(validatedGame));
+    if (nextGame.isCompleted) {
+      setGameHistory(saveGameToHistory(nextGame));
     }
 
-    return validatedGame;
+    return nextGame;
   }, []);
 
   const handleCellClick = useCallback((row: number, col: number) => {
     setGame(currentGame => {
-      if (showAI) {
-        return applyValidatedMove(makePlayerMove(currentGame, row, col, 'X'), currentGame);
-      }
+      const nextGame = isAIModeEnabled
+        ? makePlayerMove(currentGame, row, col, 'X')
+        : makeMove(currentGame, row, col);
 
-      return applyValidatedMove(makeMove(currentGame, row, col), currentGame);
+      return applyMoveResult(nextGame, currentGame);
     });
-  }, [applyValidatedMove, showAI]);
+  }, [applyMoveResult, isAIModeEnabled]);
 
   const handleAIMove = useCallback((row: number, col: number) => {
-    setGame(currentGame => (
-      applyValidatedMove(makePlayerMove(currentGame, row, col, 'O'), currentGame)
-    ));
-  }, [applyValidatedMove]);
+    setGame(currentGame => {
+      const nextGame = makePlayerMove(currentGame, row, col, 'O');
+      return applyMoveResult(nextGame, currentGame);
+    });
+  }, [applyMoveResult]);
 
   useEffect(() => {
     if (!isWaitingForAI) {
@@ -117,26 +127,33 @@ export default function TicTacToe() {
       if (aiMove) {
         handleAIMove(aiMove.row, aiMove.col);
       }
-    }, 300);
+    }, AI_MOVE_DELAY_MS);
 
     return () => clearTimeout(timer);
   }, [game, handleAIMove, isWaitingForAI]);
 
   const resetGame = () => {
-    setGame(initializeGame(3));
+    setGame(initializeGame(DEFAULT_GRID_SIZE));
   };
 
   const toggleGridSize = () => {
-    setGame(initializeGame(game.gridSize === 3 ? 4 : 3));
+    const nextGridSize = game.gridSize === DEFAULT_GRID_SIZE
+      ? ALTERNATE_GRID_SIZE
+      : DEFAULT_GRID_SIZE;
+
+    setGame(initializeGame(nextGridSize));
   };
 
   const statusMessage = getStatusMessage(state);
-  const boardRows = Array.from({ length: game.gridSize }, (_, row) => row);
-  const boardColumns = Array.from({ length: game.gridSize }, (_, col) => col);
   const moveGrid = useMemo(
     () => createGridFromMoves(game.moves, game.gridSize),
     [game.moves, game.gridSize]
   );
+  const boardCells = useMemo(() => (
+    moveGrid.flatMap((rowValues, row) => (
+      rowValues.map((value, col) => ({ row, col, value }))
+    ))
+  ), [moveGrid]);
   const recentGames = useMemo(() => gameHistory.slice().reverse(), [gameHistory]);
 
   return (
@@ -160,13 +177,13 @@ export default function TicTacToe() {
             onClick={toggleGridSize}
             className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
           >
-            {game.gridSize === 3 ? 'Switch to 4x4' : 'Switch to 3x3'}
+            {game.gridSize === DEFAULT_GRID_SIZE ? 'Switch to 4x4' : 'Switch to 3x3'}
           </button>
           <label className="flex items-center gap-2 px-4 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors cursor-pointer font-medium">
             <input
               type="checkbox"
-              checked={showAI}
-              onChange={(event) => setShowAI(event.target.checked)}
+              checked={isAIModeEnabled}
+              onChange={(event) => setIsAIModeEnabled(event.target.checked)}
               className="w-4 h-4"
             />
             AI Mode
@@ -181,22 +198,20 @@ export default function TicTacToe() {
                 gridTemplateColumns: `repeat(${game.gridSize}, minmax(60px, 1fr))`,
               }}
             >
-              {boardRows.map(row => (
-                boardColumns.map(col => {
-                  const value = moveGrid[row][col];
+              {boardCells.map(({ row, col, value }) => {
+                const isCellDisabled = state.isCompleted || isWaitingForAI || !!value;
 
-                  return (
-                    <button
-                      key={`${row}-${col}`}
-                      onClick={() => handleCellClick(row, col)}
-                      disabled={state.isCompleted || isWaitingForAI || !!value}
-                      className={`aspect-square w-full max-w-[80px] sm:max-w-[100px] mx-auto flex items-center justify-center text-3xl sm:text-4xl font-bold rounded-lg transition-all duration-200 ${getCellClass(value, state.isCompleted)}`}
-                    >
-                      {value}
-                    </button>
-                  );
-                })
-              ))}
+                return (
+                  <button
+                    key={`${row}-${col}`}
+                    onClick={() => handleCellClick(row, col)}
+                    disabled={isCellDisabled}
+                    className={`aspect-square w-full max-w-[80px] sm:max-w-[100px] mx-auto flex items-center justify-center text-3xl sm:text-4xl font-bold rounded-lg transition-all duration-200 ${getCellClass(value, state.isCompleted)}`}
+                  >
+                    {value}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
