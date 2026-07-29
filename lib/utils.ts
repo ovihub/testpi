@@ -46,7 +46,12 @@ function hasValidMoves(value: unknown, gridSize: GridSize): value is Move[] {
   const occupiedCells = new Set<number>();
 
   for (const [moveIndex, move] of value.entries()) {
-    if (!isMove(move, gridSize) || move.player !== getExpectedMovePlayer(moveIndex)) {
+    if (!isMove(move, gridSize)) {
+      return false;
+    }
+
+    const expectedPlayer = getExpectedMovePlayer(moveIndex);
+    if (move.player !== expectedPlayer) {
       return false;
     }
 
