@@ -187,7 +187,7 @@ export default function TicTacToeClient() {
   }, [game, handleAIMove, isWaitingForAI]);
 
   const resetGame = () => {
-    setGame(initializeGame(DEFAULT_GRID_SIZE));
+    setGame(previousGame => initializeGame(previousGame.gridSize));
   };
 
   const toggleGridSize = () => {
