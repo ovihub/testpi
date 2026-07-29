@@ -174,6 +174,11 @@ export function getRandomMoveForPlayer(game: Game, player: Player): CellPosition
 
 export function getRandomMove(game: Game): CellPosition | null {
   const grid = createGridFromMoves(game.moves, game.gridSize);
+
+  if (isGameCompleted(game, grid)) {
+    return null;
+  }
+
   return getRandomMoveFromGrid(grid, game.gridSize);
 }
 

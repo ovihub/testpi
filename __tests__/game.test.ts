@@ -294,6 +294,23 @@ describe('Tic-Tac-Toe Game Logic', () => {
   });
 
   describe('getRandomMove', () => {
+    it('should return null when the game is already completed', () => {
+      const completedGame: Game = {
+        ...initializeGame(3),
+        moves: [
+          { row: 0, col: 0, player: 'X' },
+          { row: 1, col: 0, player: 'O' },
+          { row: 0, col: 1, player: 'X' },
+          { row: 1, col: 1, player: 'O' },
+          { row: 0, col: 2, player: 'X' },
+        ],
+        winner: 'X',
+        isCompleted: true,
+      };
+
+      expect(getRandomMove(completedGame)).toBeNull();
+    });
+
     it('should return null when no empty cells exist', () => {
       const game = initializeGame(3);
       // Create a full board game manually
