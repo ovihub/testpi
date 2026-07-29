@@ -46,6 +46,12 @@ describe('Utils', () => {
       expect(history).toHaveLength(1);
       expect(history[0].id).toBe(game.id);
     });
+
+    it('should ignore invalid stored history shapes', () => {
+      localStorage.setItem('tic-tac-toe-games', JSON.stringify({ games: [initializeGame(3)] }));
+
+      expect(loadGameHistory()).toEqual([]);
+    });
   });
 
   describe('saveGameToHistory', () => {
