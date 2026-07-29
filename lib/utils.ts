@@ -34,6 +34,22 @@ function isMove(value: unknown, gridSize: GridSize): value is Move {
   return isBoardIndex(row, gridSize) && isBoardIndex(col, gridSize) && isMovePlayer(player);
 }
 
+function hasUniqueMoveCells(moves: Move[]): boolean {
+  const occupiedCells = new Set<string>();
+
+  for (const move of moves) {
+    const cellKey = `${move.row}-${move.col}`;
+
+    if (occupiedCells.has(cellKey)) {
+      return false;
+    }
+
+    occupiedCells.add(cellKey);
+  }
+
+  return true;
+}
+
 function isGame(value: unknown): value is Game {
   if (!isRecord(value) || !isGridSize(value.gridSize) || !Array.isArray(value.moves)) {
     return false;
@@ -47,7 +63,8 @@ function isGame(value: unknown): value is Game {
     isWinner(value.winner) &&
     typeof value.isDraw === 'boolean' &&
     typeof value.isCompleted === 'boolean' &&
-    value.moves.every(move => isMove(move, gridSize))
+    value.moves.every(move => isMove(move, gridSize)) &&
+    hasUniqueMoveCells(value.moves)
   );
 }
 
