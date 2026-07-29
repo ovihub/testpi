@@ -55,8 +55,21 @@ describe('Utils', () => {
       expect(loadGameHistory()).toEqual([]);
     });
 
-    it('should ignore malformed and incomplete game entries in stored history', () => {
+    it('should ignore malformed, incomplete, and overwritten-cell game entries in stored history', () => {
       const validGame = createCompletedGame();
+      const overwrittenCellGame: Game = {
+        ...validGame,
+        id: 'overwritten-cell-game',
+        moves: [
+          { row: 2, col: 2, player: 'X' },
+          { row: 2, col: 2, player: 'O' },
+          { row: 0, col: 0, player: 'X' },
+          { row: 1, col: 0, player: 'O' },
+          { row: 0, col: 1, player: 'X' },
+          { row: 1, col: 1, player: 'O' },
+          { row: 0, col: 2, player: 'X' },
+        ],
+      };
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify([
@@ -65,6 +78,7 @@ describe('Utils', () => {
           null,
           { id: 'missing-game-fields' },
           { ...validGame, moves: [{ row: 0, col: 0, player: 'Z' }] },
+          overwrittenCellGame,
         ])
       );
 

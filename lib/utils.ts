@@ -34,8 +34,32 @@ function isMove(value: unknown, gridSize: GridSize): value is Move {
   return isBoardIndex(row, gridSize) && isBoardIndex(col, gridSize) && isMovePlayer(player);
 }
 
+function hasValidMoves(value: unknown, gridSize: GridSize): value is Move[] {
+  if (!Array.isArray(value)) {
+    return false;
+  }
+
+  const occupiedCells = new Set<number>();
+
+  for (const move of value) {
+    if (!isMove(move, gridSize)) {
+      return false;
+    }
+
+    const cellIndex = move.row * gridSize + move.col;
+
+    if (occupiedCells.has(cellIndex)) {
+      return false;
+    }
+
+    occupiedCells.add(cellIndex);
+  }
+
+  return true;
+}
+
 function isGame(value: unknown): value is Game {
-  if (!isRecord(value) || !isGridSize(value.gridSize) || !Array.isArray(value.moves)) {
+  if (!isRecord(value) || !isGridSize(value.gridSize)) {
     return false;
   }
 
@@ -47,7 +71,7 @@ function isGame(value: unknown): value is Game {
     isWinner(value.winner) &&
     typeof value.isDraw === 'boolean' &&
     typeof value.isCompleted === 'boolean' &&
-    value.moves.every(move => isMove(move, gridSize))
+    hasValidMoves(value.moves, gridSize)
   );
 }
 
