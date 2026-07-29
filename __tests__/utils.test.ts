@@ -34,6 +34,10 @@ describe('Utils', () => {
     jest.clearAllMocks();
   });
 
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   describe('loadGameHistory', () => {
     it('should return empty array when no history exists', () => {
       const history = loadGameHistory();
@@ -193,6 +197,20 @@ describe('Utils', () => {
         isDraw: false,
         isCompleted: true,
       });
+    });
+
+    it('should preserve existing history when a new completed game cannot be serialized', () => {
+      const existingGame = createCompletedGame();
+      const unsavedGame = createCompletedGame();
+      saveGameToHistory(existingGame);
+
+      jest.spyOn(JSON, 'stringify').mockImplementation(() => {
+        throw new Error('serialization failed');
+      });
+
+      const result = saveGameToHistory(unsavedGame);
+
+      expect(result).toEqual([existingGame]);
     });
   });
 
