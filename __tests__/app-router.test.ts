@@ -58,4 +58,13 @@ describe('Next.js App Router structure', () => {
     expect(client).toContain('No completed games yet. Finish a match to save it here.');
     expect(client).toContain('recentGames.length === 0');
   });
+
+  it('lets completed history cards restore a saved board', () => {
+    const client = readProjectFile('app/TicTacToeClient.tsx');
+
+    expect(client).toContain('onRestoreGame: (game: Game) => void;');
+    expect(client).toContain('onClick={() => onRestoreGame(game)}');
+    expect(client).toContain('setGame(savedGame);');
+    expect(client).toContain('Restore saved board');
+  });
 });
