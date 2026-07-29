@@ -2,6 +2,8 @@ import { initializeGame, makeMove } from '../lib/game';
 import type { Game } from '../lib/types';
 import { clearGameHistory, loadGameHistory, saveGameToHistory } from '../lib/utils';
 
+const STORAGE_KEY = 'tic-tac-toe-games';
+
 const COMPLETED_GAME_MOVES = [
   { row: 0, col: 0 },
   { row: 1, col: 0 },
@@ -40,7 +42,7 @@ describe('Utils', () => {
 
     it('should return stored game history', () => {
       const game = initializeGame(3);
-      localStorage.setItem('tic-tac-toe-games', JSON.stringify([game]));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([game]));
 
       const history = loadGameHistory();
       expect(history).toHaveLength(1);
@@ -48,7 +50,7 @@ describe('Utils', () => {
     });
 
     it('should ignore invalid stored history shapes', () => {
-      localStorage.setItem('tic-tac-toe-games', JSON.stringify({ games: [initializeGame(3)] }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ games: [initializeGame(3)] }));
 
       expect(loadGameHistory()).toEqual([]);
     });
@@ -56,7 +58,7 @@ describe('Utils', () => {
     it('should ignore malformed game entries in stored history', () => {
       const validGame = createCompletedGame();
       localStorage.setItem(
-        'tic-tac-toe-games',
+        STORAGE_KEY,
         JSON.stringify([
           validGame,
           null,
@@ -66,6 +68,19 @@ describe('Utils', () => {
       );
 
       expect(loadGameHistory()).toEqual([validGame]);
+    });
+
+    it('should load only the last 5 valid stored games', () => {
+      const olderGames = Array.from({ length: 2 }, () => createCompletedGame());
+      const expectedGames = Array.from({ length: 5 }, () => createCompletedGame());
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify([...olderGames, { id: 'invalid-game' }, ...expectedGames])
+      );
+
+      const history = loadGameHistory();
+
+      expect(history).toEqual(expectedGames);
     });
   });
 

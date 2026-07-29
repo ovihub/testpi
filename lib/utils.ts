@@ -50,9 +50,13 @@ function isGame(value: unknown): value is Game {
   );
 }
 
+function limitGameHistory(history: Game[]): Game[] {
+  return history.slice(-MAX_HISTORY);
+}
+
 export function loadGameHistory(): Game[] {
   if (typeof window === 'undefined') return [];
-  
+
   try {
     const storedHistory = localStorage.getItem(STORAGE_KEY);
     if (!storedHistory) return [];
@@ -63,7 +67,7 @@ export function loadGameHistory(): Game[] {
       return [];
     }
 
-    return parsedHistory.filter(isGame);
+    return limitGameHistory(parsedHistory.filter(isGame));
   } catch {
     return [];
   }
@@ -71,7 +75,7 @@ export function loadGameHistory(): Game[] {
 
 export function saveGameToHistory(game: Game): Game[] {
   if (typeof window === 'undefined') return [];
-  
+
   try {
     const savedGames = loadGameHistory();
 
@@ -80,7 +84,7 @@ export function saveGameToHistory(game: Game): Game[] {
     }
 
     const historyWithoutCurrentGame = savedGames.filter(savedGame => savedGame.id !== game.id);
-    const updatedHistory = [...historyWithoutCurrentGame, game].slice(-MAX_HISTORY);
+    const updatedHistory = limitGameHistory([...historyWithoutCurrentGame, game]);
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedHistory));
     return updatedHistory;
