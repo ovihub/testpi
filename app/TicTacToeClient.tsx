@@ -109,6 +109,9 @@ function RecentGameCard({ game }: RecentGameCardProps) {
       </div>
       <div className="text-center">
         <span className={result.className}>{result.label}</span>
+        <p className="mt-1 text-xs text-gray-500" aria-label="Move count">
+          {game.moves.length} moves
+        </p>
       </div>
     </div>
   );

@@ -45,6 +45,13 @@ describe('Next.js App Router structure', () => {
     expect(client).toContain('setGame(previousGame => initializeGame(previousGame.gridSize));');
   });
 
+  it('shows completed-game move counts in recent history cards', () => {
+    const client = readProjectFile('app/TicTacToeClient.tsx');
+
+    expect(client).toContain('Move count');
+    expect(client).toContain('{game.moves.length} moves');
+  });
+
   it('shows an empty completed-game history state', () => {
     const client = readProjectFile('app/TicTacToeClient.tsx');
 
