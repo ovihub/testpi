@@ -23,10 +23,12 @@ describe('Next.js App Router structure', () => {
     expect(client).toContain('aria-label={getCellAriaLabel(row, col, value)}');
   });
 
-  it('shows quick-play instructions so testers can complete a match quickly', () => {
+  it('shows grid-size-aware quick-play instructions so testers can complete a match quickly', () => {
     const client = readProjectFile('app/TicTacToeClient.tsx');
 
-    expect(client).toContain('Get three in a row to win. X always starts.');
+    expect(client).toContain('function getQuickPlayInstructions(gridSize: GridSize): string');
+    expect(client).toContain('return `Get ${gridSize} in a row to win. X always starts.`;');
+    expect(client).toContain('{getQuickPlayInstructions(game.gridSize)}');
   });
 
   it('shows an empty completed-game history state', () => {

@@ -9,7 +9,7 @@ import {
   makeMove,
   makePlayerMove,
 } from '@/lib/game';
-import type { Game, GameState, Player } from '@/lib/types';
+import type { Game, GameState, GridSize, Player } from '@/lib/types';
 import { loadGameHistory, saveGameToHistory } from '@/lib/utils';
 
 const DEFAULT_GRID_SIZE = 3;
@@ -30,7 +30,10 @@ type RecentGamesListProps = {
 };
 
 const EMPTY_GAME_HISTORY_MESSAGE = 'No completed games yet. Finish a match to save it here.';
-const QUICK_PLAY_INSTRUCTIONS = 'Get three in a row to win. X always starts.';
+
+function getQuickPlayInstructions(gridSize: GridSize): string {
+  return `Get ${gridSize} in a row to win. X always starts.`;
+}
 
 function getStatusMessage(state: GameState): string {
   if (state.isCompleted && state.winner) {
@@ -215,7 +218,7 @@ export default function TicTacToeClient() {
             Tic-Tac-Toe
           </h1>
           <p className="text-gray-600">{statusMessage}</p>
-          <p className="mt-2 text-sm text-gray-500">{QUICK_PLAY_INSTRUCTIONS}</p>
+          <p className="mt-2 text-sm text-gray-500">{getQuickPlayInstructions(game.gridSize)}</p>
         </header>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
