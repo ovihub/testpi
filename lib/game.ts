@@ -106,13 +106,14 @@ export function makePlayerMove(game: Game, row: number, col: number, player: Pla
 export function makeMove(game: Game, row: number, col: number): Game | null {
   const { moves, gridSize, isCompleted } = game;
 
-  if (isCompleted || !isInBounds(row, col, gridSize)) {
+  if (!isInBounds(row, col, gridSize)) {
     return null;
   }
 
   const grid = createGridFromMoves(moves, gridSize);
+  const currentResult = getGameResult(grid, gridSize);
 
-  if (grid[row][col] !== null) {
+  if (isCompleted || currentResult.isCompleted || grid[row][col] !== null) {
     return null;
   }
 
