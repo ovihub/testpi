@@ -45,6 +45,17 @@ describe('Utils', () => {
       const history = loadGameHistory();
       expect(history.length).toBe(2);
     });
+
+    it('should not duplicate the same game already in history', () => {
+      const game = initializeGame(3);
+
+      saveGameToHistory(game);
+      saveGameToHistory(game);
+
+      const history = loadGameHistory();
+      expect(history).toHaveLength(1);
+      expect(history[0].id).toBe(game.id);
+    });
   });
 
   describe('clearGameHistory', () => {
