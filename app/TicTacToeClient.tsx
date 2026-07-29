@@ -21,6 +21,16 @@ type HistoryResultLabel = {
   className: string;
 };
 
+type RecentGameCardProps = {
+  game: Game;
+};
+
+type RecentGamesListProps = {
+  recentGames: Game[];
+};
+
+const EMPTY_GAME_HISTORY_MESSAGE = 'No completed games yet. Finish a match to save it here.';
+
 function getStatusMessage(state: GameState): string {
   if (state.isCompleted && state.winner) {
     return `${state.winner} wins!`;
@@ -78,6 +88,40 @@ function getHistoryResultLabel(game: Game): HistoryResultLabel {
     label: 'In progress',
     className: 'text-gray-500',
   };
+}
+
+function RecentGameCard({ game }: RecentGameCardProps) {
+  const result = getHistoryResultLabel(game);
+
+  return (
+    <div className="bg-white rounded-lg p-3 sm:p-4 shadow-md">
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-sm text-gray-500">
+          {new Date(game.createdAt).toLocaleString()}
+        </span>
+        <span className="text-sm font-medium text-gray-600">
+          {game.gridSize}x{game.gridSize}
+        </span>
+      </div>
+      <div className="text-center">
+        <span className={result.className}>{result.label}</span>
+      </div>
+    </div>
+  );
+}
+
+function RecentGamesList({ recentGames }: RecentGamesListProps) {
+  if (recentGames.length === 0) {
+    return (
+      <p className="bg-white rounded-lg p-3 sm:p-4 shadow-md text-center text-gray-500">
+        {EMPTY_GAME_HISTORY_MESSAGE}
+      </p>
+    );
+  }
+
+  return recentGames.map((game) => (
+    <RecentGameCard key={game.id} game={game} />
+  ));
 }
 
 export default function TicTacToeClient() {
@@ -236,28 +280,7 @@ export default function TicTacToeClient() {
           <div className="mt-4 sm:mt-6">
             <h2 className="text-lg font-semibold text-gray-700 mb-3">Recent Games</h2>
             <div className="grid gap-3 max-w-2xl mx-auto">
-              {recentGames.map((historicalGame) => {
-                const result = getHistoryResultLabel(historicalGame);
-
-                return (
-                  <div
-                    key={historicalGame.id}
-                    className="bg-white rounded-lg p-3 sm:p-4 shadow-md"
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm text-gray-500">
-                        {new Date(historicalGame.createdAt).toLocaleString()}
-                      </span>
-                      <span className="text-sm font-medium text-gray-600">
-                        {historicalGame.gridSize}x{historicalGame.gridSize}
-                      </span>
-                    </div>
-                    <div className="text-center">
-                      <span className={result.className}>{result.label}</span>
-                    </div>
-                  </div>
-                );
-              })}
+              <RecentGamesList recentGames={recentGames} />
             </div>
           </div>
         )}
