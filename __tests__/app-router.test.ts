@@ -42,7 +42,7 @@ describe('Next.js App Router structure', () => {
   it('starts a new game with the currently selected grid size', () => {
     const client = readProjectFile('app/TicTacToeClient.tsx');
 
-    expect(client).toContain('setGame(currentGame => initializeGame(currentGame.gridSize));');
+    expect(client).toContain('setGame(previousGame => initializeGame(previousGame.gridSize));');
   });
 
   it('shows an empty completed-game history state', () => {
