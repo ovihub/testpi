@@ -1,8 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { getGameState, getRandomMoveForPlayer, initializeGame, makeMove } from '@/lib/game';
-import { CellValue, Game, GameState, Player } from '@/lib/types';
+import {
+  createGridFromMoves,
+  getGameState,
+  getRandomMoveForPlayer,
+  initializeGame,
+  makeMove,
+} from '@/lib/game';
+import type { Game, GameState, Player } from '@/lib/types';
 import { loadGameHistory, saveGameToHistory } from '@/lib/utils';
 
 function getStatusMessage(state: GameState): string {
@@ -56,16 +62,6 @@ function getHistoryResultLabel(game: Game): { label: string; className: string }
     label: 'In progress',
     className: 'text-gray-500',
   };
-}
-
-function createMoveGrid(game: Game): CellValue[][] {
-  const grid = Array.from({ length: game.gridSize }, () => Array<CellValue>(game.gridSize).fill(null));
-
-  for (const move of game.moves) {
-    grid[move.row][move.col] = move.player;
-  }
-
-  return grid;
 }
 
 export default function TicTacToe() {
@@ -122,7 +118,10 @@ export default function TicTacToe() {
   const statusMessage = getStatusMessage(state);
   const boardRows = Array.from({ length: game.gridSize }, (_, row) => row);
   const boardColumns = Array.from({ length: game.gridSize }, (_, col) => col);
-  const moveGrid = useMemo(() => createMoveGrid(game), [game]);
+  const moveGrid = useMemo(
+    () => createGridFromMoves(game.moves, game.gridSize),
+    [game.moves, game.gridSize]
+  );
   const recentGames = useMemo(() => gameHistory.slice().reverse(), [gameHistory]);
 
   return (

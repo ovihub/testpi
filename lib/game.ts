@@ -1,15 +1,21 @@
-import { CellValue, Game, GameState, GridSize, Move, Player } from './types';
+import type { CellValue, Game, GameState, GridSize, Move, Player } from './types';
 
-type CellPosition = {
+export type CellPosition = {
   row: number;
   col: number;
+};
+
+type GameResult = {
+  winner: Player | null;
+  isDraw: boolean;
+  isCompleted: boolean;
 };
 
 export function createEmptyGrid(gridSize: GridSize): CellValue[][] {
   return Array.from({ length: gridSize }, () => Array<CellValue>(gridSize).fill(null));
 }
 
-function buildGridFromMoves(moves: Move[], gridSize: GridSize): CellValue[][] {
+export function createGridFromMoves(moves: Move[], gridSize: GridSize): CellValue[][] {
   const grid = createEmptyGrid(gridSize);
 
   for (const move of moves) {
@@ -70,6 +76,17 @@ export function checkWinner(grid: CellValue[][], gridSize: GridSize): Player | n
   return checkLine(grid, mainDiagonal) ?? checkLine(grid, antiDiagonal);
 }
 
+function getGameResult(grid: CellValue[][], gridSize: GridSize): GameResult {
+  const winner = checkWinner(grid, gridSize);
+  const draw = winner === null && isGridFull(grid);
+
+  return {
+    winner,
+    isDraw: draw,
+    isCompleted: winner !== null || draw,
+  };
+}
+
 export function isDraw(grid: CellValue[][], gridSize: GridSize): boolean {
   return checkWinner(grid, gridSize) === null && isGridFull(grid);
 }
@@ -81,7 +98,7 @@ export function makeMove(game: Game, row: number, col: number): Game | null {
     return null;
   }
 
-  const grid = buildGridFromMoves(moves, gridSize);
+  const grid = createGridFromMoves(moves, gridSize);
 
   if (grid[row][col] !== null) {
     return null;
@@ -93,15 +110,12 @@ export function makeMove(game: Game, row: number, col: number): Game | null {
 
   grid[row][col] = currentPlayer;
 
-  const winner = checkWinner(grid, gridSize);
-  const draw = winner === null && isGridFull(grid);
+  const result = getGameResult(grid, gridSize);
 
   return {
     ...game,
     moves: newMoves,
-    winner,
-    isDraw: draw,
-    isCompleted: winner !== null || draw,
+    ...result,
   };
 }
 
@@ -118,16 +132,15 @@ export function initializeGame(gridSize: GridSize = 3): Game {
 }
 
 export function getGameState(game: Game): GameState {
-  const grid = buildGridFromMoves(game.moves, game.gridSize);
-  const winner = checkWinner(grid, game.gridSize);
-  const draw = winner === null && isGridFull(grid);
+  const grid = createGridFromMoves(game.moves, game.gridSize);
+  const result = getGameResult(grid, game.gridSize);
 
   return {
     currentPlayer: getCurrentPlayer(game.moves),
     moves: game.moves,
-    winner,
-    isDraw: draw,
-    isCompleted: winner !== null || draw || game.moves.length >= game.gridSize * game.gridSize,
+    winner: result.winner,
+    isDraw: result.isDraw,
+    isCompleted: result.isCompleted || game.moves.length >= game.gridSize * game.gridSize,
     gridSize: game.gridSize,
   };
 }
@@ -141,7 +154,7 @@ export function getRandomMoveForPlayer(game: Game, player: Player): CellPosition
 }
 
 export function getRandomMove(game: Game): CellPosition | null {
-  const grid = buildGridFromMoves(game.moves, game.gridSize);
+  const grid = createGridFromMoves(game.moves, game.gridSize);
   const emptyCells: CellPosition[] = [];
 
   for (let row = 0; row < game.gridSize; row++) {
