@@ -68,6 +68,12 @@ describe('Next.js App Router structure', () => {
     expect(client).toContain('recentGames.length === 0');
   });
 
+  it('clarifies that AI mode makes the tester play as X against random O moves', () => {
+    const client = readProjectFile('app/TicTacToeClient.tsx');
+
+    expect(client).toContain('AI Mode (play as X)');
+  });
+
   it('shows a clear waiting message while the random AI is choosing a move', () => {
     const client = readProjectFile('app/TicTacToeClient.tsx');
 

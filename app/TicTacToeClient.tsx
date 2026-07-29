@@ -269,7 +269,7 @@ export default function TicTacToeClient() {
               onChange={(event) => setIsAIModeEnabled(event.target.checked)}
               className="w-4 h-4"
             />
-            AI Mode
+            AI Mode (play as X)
           </label>
         </div>
 
