@@ -199,6 +199,31 @@ describe('Utils', () => {
       expect(loadGameHistory()).toHaveLength(1);
     });
 
+    it('should not save completed games with invalid move history', () => {
+      const completedGame = createCompletedGame();
+      saveGameToHistory(completedGame);
+      const invalidCompletedGame: Game = {
+        ...createCompletedGame(),
+        id: 'invalid-overwritten-cell-game',
+        moves: [
+          { row: 0, col: 0, player: 'X' },
+          { row: 1, col: 0, player: 'O' },
+          { row: 0, col: 0, player: 'X' },
+          { row: 1, col: 1, player: 'O' },
+          { row: 0, col: 1, player: 'X' },
+          { row: 2, col: 2, player: 'O' },
+          { row: 0, col: 2, player: 'X' },
+        ],
+        winner: 'X',
+        isCompleted: true,
+      };
+
+      const result = saveGameToHistory(invalidCompletedGame);
+
+      expect(result).toEqual([completedGame]);
+      expect(loadGameHistory()).toEqual([completedGame]);
+    });
+
     it('should save games whose moves are complete even when stored flags are stale', () => {
       const staleCompletedGame: Game = {
         ...createCompletedGame(),

@@ -145,6 +145,10 @@ export function saveGameToHistory(game: Game): Game[] {
   const existingHistory = loadGameHistory();
 
   try {
+    if (!isGame(game)) {
+      return existingHistory;
+    }
+
     const gameWithCurrentResult = withCurrentGameResult(game);
 
     if (!gameWithCurrentResult.isCompleted) {
