@@ -1,5 +1,22 @@
-import { initializeGame } from '../lib/game';
+import { initializeGame, makeMove } from '../lib/game';
+import type { Game } from '../lib/types';
 import { clearGameHistory, loadGameHistory, saveGameToHistory } from '../lib/utils';
+
+function createCompletedGame(): Game {
+  let game = initializeGame(3);
+
+  for (const move of [
+    { row: 0, col: 0 },
+    { row: 1, col: 0 },
+    { row: 0, col: 1 },
+    { row: 1, col: 1 },
+    { row: 0, col: 2 },
+  ]) {
+    game = makeMove(game, move.row, move.col)!;
+  }
+
+  return game;
+}
 
 describe('Utils', () => {
   beforeEach(() => {
@@ -24,9 +41,9 @@ describe('Utils', () => {
   });
 
   describe('saveGameToHistory', () => {
-    it('should save game to history and limit to 5 games', () => {
+    it('should save completed games to history and limit to 5 games', () => {
       for (let i = 0; i < 6; i++) {
-        const game = initializeGame(3);
+        const game = createCompletedGame();
         const result = saveGameToHistory(game);
         expect(result.length).toBeLessThanOrEqual(5);
       }
@@ -35,19 +52,19 @@ describe('Utils', () => {
       expect(history.length).toBe(5);
     });
 
-    it('should append new game to existing history', () => {
-      const game1 = initializeGame(3);
+    it('should append new completed game to existing history', () => {
+      const game1 = createCompletedGame();
       saveGameToHistory(game1);
 
-      const game2 = initializeGame(3);
+      const game2 = createCompletedGame();
       saveGameToHistory(game2);
 
       const history = loadGameHistory();
       expect(history.length).toBe(2);
     });
 
-    it('should not duplicate the same game already in history', () => {
-      const game = initializeGame(3);
+    it('should not duplicate the same completed game already in history', () => {
+      const game = createCompletedGame();
 
       saveGameToHistory(game);
       saveGameToHistory(game);
@@ -56,11 +73,23 @@ describe('Utils', () => {
       expect(history).toHaveLength(1);
       expect(history[0].id).toBe(game.id);
     });
+
+    it('should not save games that are still in progress', () => {
+      const completedGame = createCompletedGame();
+      saveGameToHistory(completedGame);
+
+      const incompleteGame = initializeGame(3);
+      const result = saveGameToHistory(incompleteGame);
+
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe(completedGame.id);
+      expect(loadGameHistory()).toHaveLength(1);
+    });
   });
 
   describe('clearGameHistory', () => {
     it('should clear game history from localStorage', () => {
-      const game = initializeGame(3);
+      const game = createCompletedGame();
       saveGameToHistory(game);
 
       clearGameHistory();

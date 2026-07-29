@@ -20,6 +20,11 @@ export function saveGameToHistory(game: Game): Game[] {
   
   try {
     const savedGames = loadGameHistory();
+
+    if (!game.isCompleted) {
+      return savedGames;
+    }
+
     const savedGamesWithoutCurrentGame = savedGames.filter(savedGame => savedGame.id !== game.id);
     const updatedHistory = [...savedGamesWithoutCurrentGame, game].slice(-MAX_HISTORY);
 
