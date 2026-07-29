@@ -3,19 +3,20 @@ import type { Game } from './types';
 const STORAGE_KEY = 'tic-tac-toe-games';
 const MAX_HISTORY = 5;
 
-function isGameHistory(value: unknown): value is Game[] {
-  return Array.isArray(value);
-}
-
 export function loadGameHistory(): Game[] {
   if (typeof window === 'undefined') return [];
   
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (!stored) return [];
+    const storedHistory = localStorage.getItem(STORAGE_KEY);
+    if (!storedHistory) return [];
 
-    const parsedHistory: unknown = JSON.parse(stored);
-    return isGameHistory(parsedHistory) ? parsedHistory : [];
+    const parsedHistory = JSON.parse(storedHistory);
+
+    if (!Array.isArray(parsedHistory)) {
+      return [];
+    }
+
+    return parsedHistory;
   } catch {
     return [];
   }
