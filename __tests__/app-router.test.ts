@@ -39,6 +39,15 @@ describe('Next.js App Router structure', () => {
     expect(client).toContain('max-w-[80px] sm:max-w-[100px]');
   });
 
+  it('declares a mobile viewport for responsive App Router rendering', () => {
+    const layout = readProjectFile('app/layout.tsx');
+
+    expect(layout).toContain("import type { Viewport } from 'next';");
+    expect(layout).toContain('export const viewport: Viewport = {');
+    expect(layout).toContain('width: \'device-width\'');
+    expect(layout).toContain('initialScale: 1');
+  });
+
   it('starts a new game with the currently selected grid size', () => {
     const client = readProjectFile('app/TicTacToeClient.tsx');
 
