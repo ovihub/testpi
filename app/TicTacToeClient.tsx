@@ -206,6 +206,7 @@ export default function TicTacToeClient() {
                     key={`${row}-${col}`}
                     onClick={() => handleCellClick(row, col)}
                     disabled={isCellDisabled}
+                    aria-label={`Row ${row + 1}, column ${col + 1}${value ? `, ${value}` : ', empty'}`}
                     className={`aspect-square w-full max-w-[80px] sm:max-w-[100px] mx-auto flex items-center justify-center text-3xl sm:text-4xl font-bold rounded-lg transition-all duration-200 ${getCellClass(value, state.isCompleted)}`}
                   >
                     {value}
