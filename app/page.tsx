@@ -75,34 +75,39 @@ export default function TicTacToe() {
     setGameHistory(loadGameHistory());
   }, []);
 
-  const applyMove = useCallback((nextGame: Game | null, previousGame: Game) => {
-    if (nextGame === null) {
-      return previousGame;
+  const state = getGameState(game);
+  const isWaitingForAI = showAI && state.currentPlayer === 'O' && !state.isCompleted;
+
+  const applyValidatedMove = useCallback((validatedGame: Game | null, currentGame: Game) => {
+    if (validatedGame === null) {
+      return currentGame;
     }
 
-    if (nextGame.isCompleted) {
-      setGameHistory(saveGameToHistory(nextGame));
+    if (validatedGame.isCompleted) {
+      setGameHistory(saveGameToHistory(validatedGame));
     }
 
-    return nextGame;
+    return validatedGame;
   }, []);
 
   const handleCellClick = useCallback((row: number, col: number) => {
-    setGame(prevGame => {
-      const nextGame = showAI
-        ? makePlayerMove(prevGame, row, col, 'X')
-        : makeMove(prevGame, row, col);
+    setGame(currentGame => {
+      if (showAI) {
+        return applyValidatedMove(makePlayerMove(currentGame, row, col, 'X'), currentGame);
+      }
 
-      return applyMove(nextGame, prevGame);
+      return applyValidatedMove(makeMove(currentGame, row, col), currentGame);
     });
-  }, [applyMove, showAI]);
+  }, [applyValidatedMove, showAI]);
 
   const handleAIMove = useCallback((row: number, col: number) => {
-    setGame(prevGame => applyMove(makePlayerMove(prevGame, row, col, 'O'), prevGame));
-  }, [applyMove]);
+    setGame(currentGame => (
+      applyValidatedMove(makePlayerMove(currentGame, row, col, 'O'), currentGame)
+    ));
+  }, [applyValidatedMove]);
 
   useEffect(() => {
-    if (!showAI || game.isCompleted) {
+    if (!isWaitingForAI) {
       return;
     }
 
@@ -115,7 +120,7 @@ export default function TicTacToe() {
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [game.moves.length, showAI, game.isCompleted, handleAIMove]);
+  }, [game, handleAIMove, isWaitingForAI]);
 
   const resetGame = () => {
     setGame(initializeGame(3));
@@ -125,7 +130,6 @@ export default function TicTacToe() {
     setGame(initializeGame(game.gridSize === 3 ? 4 : 3));
   };
 
-  const state = getGameState(game);
   const statusMessage = getStatusMessage(state);
   const boardRows = Array.from({ length: game.gridSize }, (_, row) => row);
   const boardColumns = Array.from({ length: game.gridSize }, (_, col) => col);
@@ -134,7 +138,6 @@ export default function TicTacToe() {
     [game.moves, game.gridSize]
   );
   const recentGames = useMemo(() => gameHistory.slice().reverse(), [gameHistory]);
-  const isWaitingForAI = showAI && state.currentPlayer === 'O' && !state.isCompleted;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex flex-col">

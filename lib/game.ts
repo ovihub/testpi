@@ -29,6 +29,10 @@ function getCurrentPlayer(moves: Move[]): Player {
   return moves.length % 2 === 0 ? 'X' : 'O';
 }
 
+function isPlayerTurn(game: Game, player: Player): boolean {
+  return getCurrentPlayer(game.moves) === player;
+}
+
 function isInBounds(row: number, col: number, gridSize: GridSize): boolean {
   return row >= 0 && row < gridSize && col >= 0 && col < gridSize;
 }
@@ -92,7 +96,7 @@ export function isDraw(grid: CellValue[][], gridSize: GridSize): boolean {
 }
 
 export function makePlayerMove(game: Game, row: number, col: number, player: Player): Game | null {
-  if (getCurrentPlayer(game.moves) !== player) {
+  if (!isPlayerTurn(game, player)) {
     return null;
   }
 
@@ -154,7 +158,7 @@ export function getGameState(game: Game): GameState {
 }
 
 export function getRandomMoveForPlayer(game: Game, player: Player): CellPosition | null {
-  if (game.isCompleted || getCurrentPlayer(game.moves) !== player) {
+  if (game.isCompleted || !isPlayerTurn(game, player)) {
     return null;
   }
 
