@@ -16,6 +16,9 @@ const DEFAULT_GRID_SIZE = 3;
 const ALTERNATE_GRID_SIZE = 4;
 const AI_MOVE_DELAY_MS = 300;
 const AI_MODE_LABEL = 'AI Mode (play as X)';
+const VIEW_COMPLETED_GAMES_LABEL = 'View Completed Games';
+const HIDE_COMPLETED_GAMES_LABEL = 'Hide Completed Games';
+const RECENT_COMPLETED_GAMES_HEADING = 'Recent Completed Games';
 
 type HistoryResultLabel = {
   label: string;
@@ -234,6 +237,9 @@ export default function TicTacToeClient() {
     ))
   ), [moveGrid]);
   const recentGames = useMemo(() => gameHistory.slice().reverse(), [gameHistory]);
+  const gameHistoryToggleLabel = showGameHistory
+    ? HIDE_COMPLETED_GAMES_LABEL
+    : `${VIEW_COMPLETED_GAMES_LABEL} (${gameHistory.length})`;
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex flex-col">
@@ -308,13 +314,13 @@ export default function TicTacToeClient() {
             onClick={() => setShowGameHistory(prevShowGameHistory => !prevShowGameHistory)}
             className="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors"
           >
-            {showGameHistory ? 'Hide Completed Games' : `View Completed Games (${gameHistory.length})`}
+            {gameHistoryToggleLabel}
           </button>
         </div>
 
         {showGameHistory && (
           <div className="mt-4 sm:mt-6">
-            <h2 className="text-lg font-semibold text-gray-700 mb-3">Recent Completed Games</h2>
+            <h2 className="text-lg font-semibold text-gray-700 mb-3">{RECENT_COMPLETED_GAMES_HEADING}</h2>
             <div className="grid gap-3 max-w-2xl mx-auto">
               <RecentGamesList recentGames={recentGames} onRestoreGame={restoreSavedGame} />
             </div>

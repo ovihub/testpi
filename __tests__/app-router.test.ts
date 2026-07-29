@@ -119,6 +119,7 @@ describe('Next.js App Router structure', () => {
     const client = readProjectFile('app/TicTacToeClient.tsx');
 
     expect(client).toContain('View Completed Games');
+    expect(client).toContain('Hide Completed Games');
     expect(client).toContain('Recent Completed Games');
   });
 });
