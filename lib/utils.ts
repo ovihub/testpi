@@ -1,4 +1,4 @@
-import type { Game } from './types';
+import type { Game, GridSize, Move, Player } from './types';
 
 const STORAGE_KEY = 'tic-tac-toe-games';
 const MAX_HISTORY = 5;
@@ -7,37 +7,30 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-function isPlayer(value: unknown): value is Game['winner'] {
-  return value === 'X' || value === 'O' || value === null;
+function isMovePlayer(value: unknown): value is Player {
+  return value === 'X' || value === 'O';
 }
 
-function isGridSize(value: unknown): value is Game['gridSize'] {
+function isWinner(value: unknown): value is Game['winner'] {
+  return value === null || isMovePlayer(value);
+}
+
+function isGridSize(value: unknown): value is GridSize {
   return value === 3 || value === 4;
 }
 
-function isMove(value: unknown, gridSize: Game['gridSize']): boolean {
+function isBoardIndex(value: unknown, gridSize: GridSize): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < gridSize;
+}
+
+function isMove(value: unknown, gridSize: GridSize): value is Move {
   if (!isRecord(value)) {
     return false;
   }
 
   const { row, col, player } = value;
 
-  if (
-    typeof row !== 'number' ||
-    typeof col !== 'number' ||
-    !Number.isInteger(row) ||
-    !Number.isInteger(col)
-  ) {
-    return false;
-  }
-
-  return (
-    row >= 0 &&
-    row < gridSize &&
-    col >= 0 &&
-    col < gridSize &&
-    (player === 'X' || player === 'O')
-  );
+  return isBoardIndex(row, gridSize) && isBoardIndex(col, gridSize) && isMovePlayer(player);
 }
 
 function isGame(value: unknown): value is Game {
@@ -50,7 +43,7 @@ function isGame(value: unknown): value is Game {
   return (
     typeof value.id === 'string' &&
     typeof value.createdAt === 'string' &&
-    isPlayer(value.winner) &&
+    isWinner(value.winner) &&
     typeof value.isDraw === 'boolean' &&
     typeof value.isCompleted === 'boolean' &&
     value.moves.every(move => isMove(move, gridSize))
