@@ -88,6 +88,10 @@ function getCellAriaLabel(row: number, col: number, value: Player | null): strin
   return `Row ${row + 1}, column ${col + 1}, ${cellValue}`;
 }
 
+function getRestoreGameAriaLabel(game: Game, createdAtLabel: string, resultLabel: string): string {
+  return `Restore saved board from ${createdAtLabel}: ${resultLabel}, ${game.gridSize} by ${game.gridSize}, ${game.moves.length} moves`;
+}
+
 function getHistoryResultLabel(game: Game): HistoryResultLabel {
   if (game.isCompleted && game.winner) {
     return {
@@ -118,7 +122,7 @@ function RecentGameCard({ game, onRestoreGame }: RecentGameCardProps) {
       type="button"
       onClick={() => onRestoreGame(game)}
       className="w-full text-left bg-white rounded-lg p-3 sm:p-4 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow"
-      aria-label={`Restore saved board from ${createdAtLabel}`}
+      aria-label={getRestoreGameAriaLabel(game, createdAtLabel, result.label)}
     >
       <span className="flex items-center justify-between mb-2">
         <span className="text-sm text-gray-500">
