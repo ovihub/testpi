@@ -20,7 +20,8 @@ export function saveGameToHistory(game: Game): Game[] {
   
   try {
     const history = loadGameHistory();
-    const newHistory = [...history, game].slice(-MAX_HISTORY);
+    const historyWithoutDuplicate = history.filter(savedGame => savedGame.id !== game.id);
+    const newHistory = [...historyWithoutDuplicate, game].slice(-MAX_HISTORY);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(newHistory));
     return newHistory;
   } catch {
