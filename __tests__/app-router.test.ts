@@ -99,6 +99,13 @@ describe('Next.js App Router structure', () => {
     expect(client).toContain('aria-label={getBoardAriaLabel(game.gridSize)}');
   });
 
+  it('wraps gameplay content in a main landmark for the App Router page', () => {
+    const client = readProjectFile('app/TicTacToeClient.tsx');
+
+    expect(client).toContain('<main className="min-h-screen');
+    expect(client).toContain('</main>');
+  });
+
   it('lets completed history cards restore a saved board', () => {
     const client = readProjectFile('app/TicTacToeClient.tsx');
 
