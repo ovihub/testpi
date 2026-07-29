@@ -40,8 +40,8 @@ describe('Utils', () => {
       expect(history).toEqual([]);
     });
 
-    it('should return stored game history', () => {
-      const game = initializeGame(3);
+    it('should return stored completed game history', () => {
+      const game = createCompletedGame();
       localStorage.setItem(STORAGE_KEY, JSON.stringify([game]));
 
       const history = loadGameHistory();
@@ -55,12 +55,13 @@ describe('Utils', () => {
       expect(loadGameHistory()).toEqual([]);
     });
 
-    it('should ignore malformed game entries in stored history', () => {
+    it('should ignore malformed and incomplete game entries in stored history', () => {
       const validGame = createCompletedGame();
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify([
           validGame,
+          initializeGame(3),
           null,
           { id: 'missing-game-fields' },
           { ...validGame, moves: [{ row: 0, col: 0, player: 'Z' }] },
@@ -68,6 +69,25 @@ describe('Utils', () => {
       );
 
       expect(loadGameHistory()).toEqual([validGame]);
+    });
+
+    it('should load games whose moves are complete even when stored flags are stale', () => {
+      const staleCompletedGame: Game = {
+        ...createCompletedGame(),
+        winner: null,
+        isDraw: false,
+        isCompleted: false,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([staleCompletedGame]));
+
+      expect(loadGameHistory()).toEqual([
+        {
+          ...staleCompletedGame,
+          winner: 'X',
+          isDraw: false,
+          isCompleted: true,
+        },
+      ]);
     });
 
     it('should load only the last 5 valid stored games', () => {
