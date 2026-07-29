@@ -34,6 +34,10 @@ function isMove(value: unknown, gridSize: GridSize): value is Move {
   return isBoardIndex(row, gridSize) && isBoardIndex(col, gridSize) && isMovePlayer(player);
 }
 
+function getExpectedMovePlayer(moveIndex: number): Player {
+  return moveIndex % 2 === 0 ? 'X' : 'O';
+}
+
 function hasValidMoves(value: unknown, gridSize: GridSize): value is Move[] {
   if (!Array.isArray(value)) {
     return false;
@@ -41,8 +45,8 @@ function hasValidMoves(value: unknown, gridSize: GridSize): value is Move[] {
 
   const occupiedCells = new Set<number>();
 
-  for (const move of value) {
-    if (!isMove(move, gridSize)) {
+  for (const [moveIndex, move] of value.entries()) {
+    if (!isMove(move, gridSize) || move.player !== getExpectedMovePlayer(moveIndex)) {
       return false;
     }
 
