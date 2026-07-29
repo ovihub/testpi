@@ -15,6 +15,7 @@ import { loadGameHistory, saveGameToHistory } from '@/lib/utils';
 const DEFAULT_GRID_SIZE = 3;
 const ALTERNATE_GRID_SIZE = 4;
 const AI_MOVE_DELAY_MS = 300;
+const AI_MODE_LABEL = 'AI Mode (play as X)';
 
 type HistoryResultLabel = {
   label: string;
@@ -269,7 +270,7 @@ export default function TicTacToeClient() {
               onChange={(event) => setIsAIModeEnabled(event.target.checked)}
               className="w-4 h-4"
             />
-            AI Mode (play as X)
+            {AI_MODE_LABEL}
           </label>
         </div>
 
