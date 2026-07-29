@@ -50,7 +50,9 @@ const model = sandcastle.sandcastleEnv("SANDCASTLE_MODEL", "gpt-5.5");
 // Hooks run inside the sandbox before the agent starts each iteration.
 // npm install ensures the sandbox always has fresh dependencies.
 const hooks = {
-  sandbox: { onSandboxReady: [{ command: "npm install" }] },
+  sandbox: {
+    onSandboxReady: [{ command: "npm install", timeoutMs: 300_000 }],
+  },
 };
 
 // Copy node_modules from the host into the worktree before each sandbox
