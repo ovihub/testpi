@@ -236,7 +236,7 @@ export default function TicTacToeClient() {
   const recentGames = useMemo(() => gameHistory.slice().reverse(), [gameHistory]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex flex-col">
+    <main className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex flex-col">
       <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
         <header className="text-center mb-6 sm:mb-8">
           <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 mb-2">
@@ -321,6 +321,6 @@ export default function TicTacToeClient() {
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }
