@@ -52,6 +52,21 @@ describe('Utils', () => {
 
       expect(loadGameHistory()).toEqual([]);
     });
+
+    it('should ignore malformed game entries in stored history', () => {
+      const validGame = createCompletedGame();
+      localStorage.setItem(
+        'tic-tac-toe-games',
+        JSON.stringify([
+          validGame,
+          null,
+          { id: 'missing-game-fields' },
+          { ...validGame, moves: [{ row: 0, col: 0, player: 'Z' }] },
+        ])
+      );
+
+      expect(loadGameHistory()).toEqual([validGame]);
+    });
   });
 
   describe('saveGameToHistory', () => {

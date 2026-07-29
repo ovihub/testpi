@@ -1,7 +1,54 @@
-import type { Game } from './types';
+import type { Game, GridSize, Move, Player } from './types';
 
 const STORAGE_KEY = 'tic-tac-toe-games';
 const MAX_HISTORY = 5;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isMovePlayer(value: unknown): value is Player {
+  return value === 'X' || value === 'O';
+}
+
+function isWinner(value: unknown): value is Game['winner'] {
+  return value === null || isMovePlayer(value);
+}
+
+function isGridSize(value: unknown): value is GridSize {
+  return value === 3 || value === 4;
+}
+
+function isBoardIndex(value: unknown, gridSize: GridSize): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < gridSize;
+}
+
+function isMove(value: unknown, gridSize: GridSize): value is Move {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const { row, col, player } = value;
+
+  return isBoardIndex(row, gridSize) && isBoardIndex(col, gridSize) && isMovePlayer(player);
+}
+
+function isGame(value: unknown): value is Game {
+  if (!isRecord(value) || !isGridSize(value.gridSize) || !Array.isArray(value.moves)) {
+    return false;
+  }
+
+  const gridSize = value.gridSize;
+
+  return (
+    typeof value.id === 'string' &&
+    typeof value.createdAt === 'string' &&
+    isWinner(value.winner) &&
+    typeof value.isDraw === 'boolean' &&
+    typeof value.isCompleted === 'boolean' &&
+    value.moves.every(move => isMove(move, gridSize))
+  );
+}
 
 export function loadGameHistory(): Game[] {
   if (typeof window === 'undefined') return [];
@@ -16,7 +63,7 @@ export function loadGameHistory(): Game[] {
       return [];
     }
 
-    return parsedHistory;
+    return parsedHistory.filter(isGame);
   } catch {
     return [];
   }
