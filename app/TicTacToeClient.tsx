@@ -15,7 +15,7 @@ import { loadGameHistory, saveGameToHistory } from '@/lib/utils';
 const DEFAULT_GRID_SIZE = 3;
 const ALTERNATE_GRID_SIZE = 4;
 const AI_MOVE_DELAY_MS = 300;
-const AI_MODE_LABEL = 'AI Mode (play as X)';
+const AI_MODE_LABEL = 'AI Mode (play X vs random O)';
 const VIEW_COMPLETED_GAMES_LABEL = 'View Completed Games';
 const HIDE_COMPLETED_GAMES_LABEL = 'Hide Completed Games';
 const RECENT_COMPLETED_GAMES_HEADING = 'Recent Completed Games';
