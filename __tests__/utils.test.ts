@@ -129,6 +129,25 @@ describe('Utils', () => {
       expect(result[0].id).toBe(completedGame.id);
       expect(loadGameHistory()).toHaveLength(1);
     });
+
+    it('should save games whose moves are complete even when stored flags are stale', () => {
+      const staleCompletedGame: Game = {
+        ...createCompletedGame(),
+        winner: null,
+        isDraw: false,
+        isCompleted: false,
+      };
+
+      const result = saveGameToHistory(staleCompletedGame);
+
+      expect(result).toHaveLength(1);
+      expect(result[0]).toEqual({
+        ...staleCompletedGame,
+        winner: 'X',
+        isDraw: false,
+        isCompleted: true,
+      });
+    });
   });
 
   describe('clearGameHistory', () => {

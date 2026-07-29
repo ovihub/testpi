@@ -1,3 +1,4 @@
+import { getGameState } from './game';
 import type { Game, GridSize, Move, Player } from './types';
 
 const STORAGE_KEY = 'tic-tac-toe-games';
@@ -54,6 +55,17 @@ function limitGameHistory(history: Game[]): Game[] {
   return history.slice(-MAX_HISTORY);
 }
 
+function getGameWithCurrentResult(game: Game): Game {
+  const state = getGameState(game);
+
+  return {
+    ...game,
+    winner: state.winner,
+    isDraw: state.isDraw,
+    isCompleted: state.isCompleted,
+  };
+}
+
 export function loadGameHistory(): Game[] {
   if (typeof window === 'undefined') return [];
 
@@ -78,13 +90,14 @@ export function saveGameToHistory(game: Game): Game[] {
 
   try {
     const savedGames = loadGameHistory();
+    const gameWithCurrentResult = getGameWithCurrentResult(game);
 
-    if (!game.isCompleted) {
+    if (!gameWithCurrentResult.isCompleted) {
       return savedGames;
     }
 
     const historyWithoutCurrentGame = savedGames.filter(savedGame => savedGame.id !== game.id);
-    const updatedHistory = limitGameHistory([...historyWithoutCurrentGame, game]);
+    const updatedHistory = limitGameHistory([...historyWithoutCurrentGame, gameWithCurrentResult]);
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedHistory));
     return updatedHistory;
