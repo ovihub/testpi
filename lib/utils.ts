@@ -8,12 +8,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-function isMovePlayer(value: unknown): value is Player {
+function isPlayer(value: unknown): value is Player {
   return value === 'X' || value === 'O';
 }
 
 function isWinner(value: unknown): value is Game['winner'] {
-  return value === null || isMovePlayer(value);
+  return value === null || isPlayer(value);
 }
 
 function isGridSize(value: unknown): value is GridSize {
@@ -31,7 +31,7 @@ function isMove(value: unknown, gridSize: GridSize): value is Move {
 
   const { row, col, player } = value;
 
-  return isBoardIndex(row, gridSize) && isBoardIndex(col, gridSize) && isMovePlayer(player);
+  return isBoardIndex(row, gridSize) && isBoardIndex(col, gridSize) && isPlayer(player);
 }
 
 function getExpectedMovePlayer(moveIndex: number): Player {
@@ -46,7 +46,7 @@ function hasCompletedGameState(grid: CellValue[][], gridSize: GridSize): boolean
   return checkWinner(grid, gridSize) !== null || isGridFull(grid);
 }
 
-function hasValidMoves(value: unknown, gridSize: GridSize): value is Move[] {
+function hasLegalMoveHistory(value: unknown, gridSize: GridSize): value is Move[] {
   if (!Array.isArray(value)) {
     return false;
   }
@@ -69,8 +69,8 @@ function hasValidMoves(value: unknown, gridSize: GridSize): value is Move[] {
 
     grid[move.row][move.col] = move.player;
 
-    const hasRemainingMoves = moveIndex < value.length - 1;
-    if (hasRemainingMoves && hasCompletedGameState(grid, gridSize)) {
+    const isFinalMove = moveIndex === value.length - 1;
+    if (!isFinalMove && hasCompletedGameState(grid, gridSize)) {
       return false;
     }
   }
@@ -91,7 +91,7 @@ function isGame(value: unknown): value is Game {
     isWinner(value.winner) &&
     typeof value.isDraw === 'boolean' &&
     typeof value.isCompleted === 'boolean' &&
-    hasValidMoves(value.moves, gridSize)
+    hasLegalMoveHistory(value.moves, gridSize)
   );
 }
 
