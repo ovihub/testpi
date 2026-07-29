@@ -115,6 +115,14 @@ describe('Next.js App Router structure', () => {
     expect(client).toContain('Restore saved board');
   });
 
+  it('summarizes saved game details in restore labels for easier retrieval', () => {
+    const client = readProjectFile('app/TicTacToeClient.tsx');
+
+    expect(client).toContain('function getRestoreGameAriaLabel(game: Game, createdAtLabel: string, resultLabel: string): string');
+    expect(client).toContain('return `Restore saved board from ${createdAtLabel}: ${resultLabel}, ${game.gridSize} by ${game.gridSize}, ${game.moves.length} moves`;');
+    expect(client).toContain('aria-label={getRestoreGameAriaLabel(game, createdAtLabel, result.label)}');
+  });
+
   it('labels history controls as completed games so persistence is easy to understand', () => {
     const client = readProjectFile('app/TicTacToeClient.tsx');
 
