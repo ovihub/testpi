@@ -131,8 +131,9 @@ export function loadGameHistory(): Game[] {
 export function saveGameToHistory(game: Game): Game[] {
   if (typeof window === 'undefined') return [];
 
+  const savedGames = loadGameHistory();
+
   try {
-    const savedGames = loadGameHistory();
     const gameWithCurrentResult = withCurrentGameResult(game);
 
     if (!gameWithCurrentResult.isCompleted) {
@@ -147,7 +148,7 @@ export function saveGameToHistory(game: Game): Game[] {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedHistory));
     return updatedHistory;
   } catch {
-    return [];
+    return savedGames;
   }
 }
 
