@@ -23,6 +23,14 @@ describe('Next.js App Router structure', () => {
     expect(client).toContain('aria-label={getCellAriaLabel(row, col, value)}');
   });
 
+  it('styles occupied or waiting board cells as unavailable so move validation is clear', () => {
+    const client = readProjectFile('app/TicTacToeClient.tsx');
+
+    expect(client).toContain('function getCellClass(value: Player | null, isDisabled: boolean): string');
+    expect(client).toContain("const interactionClass = isDisabled ? 'cursor-not-allowed' : 'hover:scale-105 active:scale-95';");
+    expect(client).toContain('getCellClass(value, isCellDisabled)');
+  });
+
   it('shows grid-size-aware quick-play instructions so testers can complete a match quickly', () => {
     const client = readProjectFile('app/TicTacToeClient.tsx');
 
