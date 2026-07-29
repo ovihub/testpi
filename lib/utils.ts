@@ -19,11 +19,12 @@ export function saveGameToHistory(game: Game): Game[] {
   if (typeof window === 'undefined') return [];
   
   try {
-    const history = loadGameHistory();
-    const historyWithoutDuplicate = history.filter(savedGame => savedGame.id !== game.id);
-    const newHistory = [...historyWithoutDuplicate, game].slice(-MAX_HISTORY);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(newHistory));
-    return newHistory;
+    const savedGames = loadGameHistory();
+    const savedGamesWithoutCurrentGame = savedGames.filter(savedGame => savedGame.id !== game.id);
+    const updatedHistory = [...savedGamesWithoutCurrentGame, game].slice(-MAX_HISTORY);
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedHistory));
+    return updatedHistory;
   } catch {
     return [];
   }
