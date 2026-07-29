@@ -55,14 +55,14 @@ function limitGameHistory(history: Game[]): Game[] {
   return history.slice(-MAX_HISTORY);
 }
 
-function getGameWithCurrentResult(game: Game): Game {
-  const state = getGameState(game);
+function withCalculatedResult(game: Game): Game {
+  const { winner, isDraw, isCompleted } = getGameState(game);
 
   return {
     ...game,
-    winner: state.winner,
-    isDraw: state.isDraw,
-    isCompleted: state.isCompleted,
+    winner,
+    isDraw,
+    isCompleted,
   };
 }
 
@@ -90,14 +90,16 @@ export function saveGameToHistory(game: Game): Game[] {
 
   try {
     const savedGames = loadGameHistory();
-    const gameWithCurrentResult = getGameWithCurrentResult(game);
+    const gameWithCalculatedResult = withCalculatedResult(game);
 
-    if (!gameWithCurrentResult.isCompleted) {
+    if (!gameWithCalculatedResult.isCompleted) {
       return savedGames;
     }
 
-    const historyWithoutCurrentGame = savedGames.filter(savedGame => savedGame.id !== game.id);
-    const updatedHistory = limitGameHistory([...historyWithoutCurrentGame, gameWithCurrentResult]);
+    const historyWithoutCurrentGame = savedGames.filter(
+      savedGame => savedGame.id !== gameWithCalculatedResult.id
+    );
+    const updatedHistory = limitGameHistory([...historyWithoutCurrentGame, gameWithCalculatedResult]);
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedHistory));
     return updatedHistory;
