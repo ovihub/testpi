@@ -75,6 +75,12 @@ describe('Next.js App Router structure', () => {
     expect(client).toContain('{statusMessage}');
   });
 
+  it('labels the board region with the active grid size for assistive technology', () => {
+    const client = readProjectFile('app/TicTacToeClient.tsx');
+
+    expect(client).toContain('aria-label={`${game.gridSize} by ${game.gridSize} tic-tac-toe board`}');
+  });
+
   it('lets completed history cards restore a saved board', () => {
     const client = readProjectFile('app/TicTacToeClient.tsx');
 

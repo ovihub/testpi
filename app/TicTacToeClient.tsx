@@ -273,6 +273,7 @@ export default function TicTacToeClient() {
           <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
             <div
               className="grid gap-2 sm:gap-3"
+              aria-label={`${game.gridSize} by ${game.gridSize} tic-tac-toe board`}
               style={{
                 gridTemplateColumns: `repeat(${game.gridSize}, minmax(60px, 1fr))`,
               }}
