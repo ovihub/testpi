@@ -42,7 +42,7 @@ describe('Next.js App Router structure', () => {
   it('declares a mobile viewport for responsive App Router rendering', () => {
     const layout = readProjectFile('app/layout.tsx');
 
-    expect(layout).toContain("import type { Viewport } from 'next';");
+    expect(layout).toContain("import type { Metadata, Viewport } from 'next';");
     expect(layout).toContain('export const viewport: Viewport = {');
     expect(layout).toContain('width: \'device-width\'');
     expect(layout).toContain('initialScale: 1');
