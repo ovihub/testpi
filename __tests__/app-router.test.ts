@@ -79,7 +79,7 @@ describe('Next.js App Router structure', () => {
   it('clarifies that AI mode makes the player use X against random O moves', () => {
     const client = readProjectFile('app/TicTacToeClient.tsx');
 
-    expect(client).toContain('AI Mode (play as X)');
+    expect(client).toContain('AI Mode (play X vs random O)');
   });
 
   it('shows a clear waiting message while the random AI is choosing a move', () => {
