@@ -308,13 +308,13 @@ export default function TicTacToeClient() {
             onClick={() => setShowGameHistory(prevShowGameHistory => !prevShowGameHistory)}
             className="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors"
           >
-            {showGameHistory ? 'Hide History' : `View Game History (${gameHistory.length})`}
+            {showGameHistory ? 'Hide Completed Games' : `View Completed Games (${gameHistory.length})`}
           </button>
         </div>
 
         {showGameHistory && (
           <div className="mt-4 sm:mt-6">
-            <h2 className="text-lg font-semibold text-gray-700 mb-3">Recent Games</h2>
+            <h2 className="text-lg font-semibold text-gray-700 mb-3">Recent Completed Games</h2>
             <div className="grid gap-3 max-w-2xl mx-auto">
               <RecentGamesList recentGames={recentGames} onRestoreGame={restoreSavedGame} />
             </div>

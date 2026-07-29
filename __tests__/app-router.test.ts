@@ -114,4 +114,11 @@ describe('Next.js App Router structure', () => {
     expect(client).toContain('setGame(savedGame);');
     expect(client).toContain('Restore saved board');
   });
+
+  it('labels history controls as completed games so persistence is easy to understand', () => {
+    const client = readProjectFile('app/TicTacToeClient.tsx');
+
+    expect(client).toContain('View Completed Games');
+    expect(client).toContain('Recent Completed Games');
+  });
 });
