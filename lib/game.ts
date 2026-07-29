@@ -91,6 +91,10 @@ function getGameResult(grid: CellValue[][], gridSize: GridSize): GameResult {
   };
 }
 
+function isGameCompleted(game: Game, grid: CellValue[][]): boolean {
+  return game.isCompleted || getGameResult(grid, game.gridSize).isCompleted;
+}
+
 export function isDraw(grid: CellValue[][], gridSize: GridSize): boolean {
   return checkWinner(grid, gridSize) === null && isGridFull(grid);
 }
@@ -111,11 +115,9 @@ export function makeMove(game: Game, row: number, col: number): Game | null {
   }
 
   const grid = createGridFromMoves(moves, gridSize);
-  const existingResult = getGameResult(grid, gridSize);
-  const gameAlreadyCompleted = game.isCompleted || existingResult.isCompleted;
   const cellIsOccupied = grid[row][col] !== null;
 
-  if (gameAlreadyCompleted || cellIsOccupied) {
+  if (isGameCompleted(game, grid) || cellIsOccupied) {
     return null;
   }
 
@@ -162,26 +164,21 @@ export function getGameState(game: Game): GameState {
 
 export function getRandomMoveForPlayer(game: Game, player: Player): CellPosition | null {
   const grid = createGridFromMoves(game.moves, game.gridSize);
-  const existingResult = getGameResult(grid, game.gridSize);
 
-  if (game.isCompleted || existingResult.isCompleted || !isPlayerTurn(game, player)) {
+  if (isGameCompleted(game, grid) || !isPlayerTurn(game, player)) {
     return null;
   }
 
-  return getRandomMove(game);
+  return getRandomMoveFromGrid(grid, game.gridSize);
 }
 
 export function getRandomMove(game: Game): CellPosition | null {
   const grid = createGridFromMoves(game.moves, game.gridSize);
-  const emptyCells: CellPosition[] = [];
+  return getRandomMoveFromGrid(grid, game.gridSize);
+}
 
-  for (let row = 0; row < game.gridSize; row++) {
-    for (let col = 0; col < game.gridSize; col++) {
-      if (grid[row][col] === null) {
-        emptyCells.push({ row, col });
-      }
-    }
-  }
+function getRandomMoveFromGrid(grid: CellValue[][], gridSize: GridSize): CellPosition | null {
+  const emptyCells = getEmptyCells(grid, gridSize);
 
   if (emptyCells.length === 0) {
     return null;
@@ -189,4 +186,18 @@ export function getRandomMove(game: Game): CellPosition | null {
 
   const randomIndex = Math.floor(Math.random() * emptyCells.length);
   return emptyCells[randomIndex];
+}
+
+function getEmptyCells(grid: CellValue[][], gridSize: GridSize): CellPosition[] {
+  const emptyCells: CellPosition[] = [];
+
+  for (let row = 0; row < gridSize; row++) {
+    for (let col = 0; col < gridSize; col++) {
+      if (grid[row][col] === null) {
+        emptyCells.push({ row, col });
+      }
+    }
+  }
+
+  return emptyCells;
 }
