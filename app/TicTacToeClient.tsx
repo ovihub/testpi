@@ -37,13 +37,17 @@ function getQuickPlayInstructions(gridSize: GridSize): string {
   return `Get ${gridSize} in a row to win. X always starts.`;
 }
 
-function getStatusMessage(state: GameState): string {
+function getStatusMessage(state: GameState, isWaitingForAI: boolean): string {
   if (state.isCompleted && state.winner) {
     return `${state.winner} wins!`;
   }
 
   if (state.isDraw) {
     return "It's a draw!";
+  }
+
+  if (isWaitingForAI) {
+    return 'AI is choosing a move…';
   }
 
   return `Current turn: ${state.currentPlayer}`;
@@ -214,7 +218,7 @@ export default function TicTacToeClient() {
     setShowGameHistory(false);
   };
 
-  const statusMessage = getStatusMessage(state);
+  const statusMessage = getStatusMessage(state, isWaitingForAI);
   const moveGrid = useMemo(
     () => createGridFromMoves(game.moves, game.gridSize),
     [game.moves, game.gridSize]
@@ -233,8 +237,12 @@ export default function TicTacToeClient() {
           <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 mb-2">
             Tic-Tac-Toe
           </h1>
-          <p className="text-gray-600">{statusMessage}</p>
-          <p className="mt-2 text-sm text-gray-500">{getQuickPlayInstructions(game.gridSize)}</p>
+          <p className="text-gray-600" role="status" aria-live="polite">
+            {statusMessage}
+          </p>
+          <p className="mt-2 text-sm text-gray-500">
+            {getQuickPlayInstructions(game.gridSize)}
+          </p>
         </header>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
