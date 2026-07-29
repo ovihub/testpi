@@ -122,4 +122,13 @@ describe('Next.js App Router structure', () => {
     expect(client).toContain('Hide Completed Games');
     expect(client).toContain('Recent Completed Games');
   });
+
+  it('exposes the completed games history toggle state to assistive technology', () => {
+    const client = readProjectFile('app/TicTacToeClient.tsx');
+
+    expect(client).toContain("const COMPLETED_GAMES_HISTORY_ID = 'completed-games-history';");
+    expect(client).toContain('aria-expanded={showGameHistory}');
+    expect(client).toContain('aria-controls={COMPLETED_GAMES_HISTORY_ID}');
+    expect(client).toContain('id={COMPLETED_GAMES_HISTORY_ID}');
+  });
 });

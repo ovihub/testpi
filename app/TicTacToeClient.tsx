@@ -19,6 +19,7 @@ const AI_MODE_LABEL = 'AI Mode (play as X)';
 const VIEW_COMPLETED_GAMES_LABEL = 'View Completed Games';
 const HIDE_COMPLETED_GAMES_LABEL = 'Hide Completed Games';
 const RECENT_COMPLETED_GAMES_HEADING = 'Recent Completed Games';
+const COMPLETED_GAMES_HISTORY_ID = 'completed-games-history';
 
 type HistoryResultLabel = {
   label: string;
@@ -313,13 +314,15 @@ export default function TicTacToeClient() {
           <button
             onClick={() => setShowGameHistory(prevShowGameHistory => !prevShowGameHistory)}
             className="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors"
+            aria-expanded={showGameHistory}
+            aria-controls={COMPLETED_GAMES_HISTORY_ID}
           >
             {gameHistoryToggleLabel}
           </button>
         </div>
 
         {showGameHistory && (
-          <div className="mt-4 sm:mt-6">
+          <div id={COMPLETED_GAMES_HISTORY_ID} className="mt-4 sm:mt-6">
             <h2 className="text-lg font-semibold text-gray-700 mb-3">{RECENT_COMPLETED_GAMES_HEADING}</h2>
             <div className="grid gap-3 max-w-2xl mx-auto">
               <RecentGamesList recentGames={recentGames} onRestoreGame={restoreSavedGame} />
