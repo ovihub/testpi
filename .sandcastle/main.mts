@@ -21,7 +21,9 @@ const MAX_ITERATIONS = 1;
 const model = sandcastle.sandcastleEnv("SANDCASTLE_MODEL", "gpt-5.5");
 const hooks = {
   sandbox: {
-    onSandboxReady: [{ command: "npm ci", timeoutMs: 300_000 }],
+    // The project uses a local file: Sandcastle dependency, which npm ci rejects
+    // when sandbox resolution differs. Avoid mutating the shared lockfile.
+    onSandboxReady: [{ command: "npm install --package-lock=false", timeoutMs: 300_000 }],
   },
 };
 const copyToWorktree = ["node_modules"];
