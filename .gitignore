@@ -5,5 +5,4 @@ dist/
 coverage/
 *.tsbuildinfo
 .env*
-!.sandcastle/.env
 !.sandcastle/.env.example
