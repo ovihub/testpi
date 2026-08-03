@@ -6,6 +6,7 @@
 
 import * as sandcastle from "@ai-hero/sandcastle";
 import { docker } from "@ai-hero/sandcastle/sandboxes/docker";
+import { execFileSync } from "node:child_process";
 import { z } from "zod";
 
 const planSchema = z.object({
@@ -28,6 +29,14 @@ const targetBranch = process.env.AFK_BASE_BRANCH ?? "develop";
 const issueKey =
   process.env.PAPERCLIP_ISSUE_ID?.slice(0, 8) ?? Date.now().toString();
 const integrationBranch = `sandcastle/run-${issueKey}`;
+
+const branchHasCommitsBeyondTarget = (branch: string): boolean =>
+  Number.parseInt(
+    execFileSync("git", ["rev-list", "--count", `${targetBranch}..${branch}`], {
+      encoding: "utf8",
+    }).trim(),
+    10,
+  ) > 0;
 
 const sandbox = () =>
   docker({
@@ -89,9 +98,13 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
           },
         });
 
-        if (implement.commits.length === 0) return implement;
+        // Sandcastle can sync a committed task branch while returning an empty
+        // commits array. The Git branch is the integration authority.
+        if (!branchHasCommitsBeyondTarget(issue.branch)) {
+          return { hasCommits: false };
+        }
 
-        const review = await taskSandbox.run({
+        await taskSandbox.run({
           name: "reviewer",
           maxIterations: 1,
           agent: sandcastle.pi(model),
@@ -102,10 +115,7 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
           },
         });
 
-        return {
-          ...review,
-          commits: [...implement.commits, ...review.commits],
-        };
+        return { hasCommits: branchHasCommitsBeyondTarget(issue.branch) };
       } finally {
         await taskSandbox.close();
       }
@@ -124,8 +134,7 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
     .map((outcome, index) => ({ outcome, issue: issues[index]! }))
     .filter(
       (entry) =>
-        entry.outcome.status === "fulfilled" &&
-        entry.outcome.value.commits.length > 0,
+        entry.outcome.status === "fulfilled" && entry.outcome.value.hasCommits,
     )
     .map((entry) => entry.issue);
 
