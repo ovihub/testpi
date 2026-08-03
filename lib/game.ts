@@ -162,6 +162,16 @@ export function getGameState(game: Game): GameState {
   };
 }
 
+export function getAvailableMoves(game: Game): CellPosition[] {
+  const grid = createGridFromMoves(game.moves, game.gridSize);
+
+  if (isGameCompleted(game, grid)) {
+    return [];
+  }
+
+  return getEmptyCells(grid, game.gridSize);
+}
+
 export function getRandomMoveForPlayer(game: Game, player: Player): CellPosition | null {
   if (!isPlayerTurn(game, player)) {
     return null;
@@ -171,24 +181,18 @@ export function getRandomMoveForPlayer(game: Game, player: Player): CellPosition
 }
 
 export function getRandomMove(game: Game): CellPosition | null {
-  const grid = createGridFromMoves(game.moves, game.gridSize);
+  const availableMoves = getAvailableMoves(game);
 
-  if (isGameCompleted(game, grid)) {
+  if (availableMoves.length === 0) {
     return null;
   }
 
-  return getRandomMoveFromGrid(grid, game.gridSize);
+  return getRandomMoveFromCells(availableMoves);
 }
 
-function getRandomMoveFromGrid(grid: CellValue[][], gridSize: GridSize): CellPosition | null {
-  const emptyCells = getEmptyCells(grid, gridSize);
-
-  if (emptyCells.length === 0) {
-    return null;
-  }
-
-  const randomIndex = Math.floor(Math.random() * emptyCells.length);
-  return emptyCells[randomIndex];
+function getRandomMoveFromCells(cells: CellPosition[]): CellPosition {
+  const randomIndex = Math.floor(Math.random() * cells.length);
+  return cells[randomIndex];
 }
 
 function getEmptyCells(grid: CellValue[][], gridSize: GridSize): CellPosition[] {

@@ -7,7 +7,8 @@ import {
   initializeGame, 
   getGameState,
   getRandomMove,
-  getRandomMoveForPlayer
+  getRandomMoveForPlayer,
+  getAvailableMoves
 } from '../lib/game';
 import { Game, Player, GridSize, CellValue } from '../lib/types';
 
@@ -259,6 +260,87 @@ describe('Tic-Tac-Toe Game Logic', () => {
       // After 2 moves, next player should be 'X'
       expect(state.currentPlayer).toBe('X');
       expect(state.moves).toHaveLength(2);
+    });
+  });
+
+  describe('getAvailableMoves', () => {
+    it('should return every empty cell in row-major order for an empty 3x3 board', () => {
+      const game = initializeGame(3);
+
+      expect(getAvailableMoves(game)).toEqual([
+        { row: 0, col: 0 },
+        { row: 0, col: 1 },
+        { row: 0, col: 2 },
+        { row: 1, col: 0 },
+        { row: 1, col: 1 },
+        { row: 1, col: 2 },
+        { row: 2, col: 0 },
+        { row: 2, col: 1 },
+        { row: 2, col: 2 },
+      ]);
+    });
+
+    it('should return unoccupied cells in row-major order for a partially occupied 4x4 board', () => {
+      const game: Game = {
+        ...initializeGame(4),
+        moves: [
+          { row: 0, col: 0, player: 'X' },
+          { row: 1, col: 2, player: 'O' },
+          { row: 3, col: 3, player: 'X' },
+        ],
+      };
+
+      expect(getAvailableMoves(game)).toEqual([
+        { row: 0, col: 1 },
+        { row: 0, col: 2 },
+        { row: 0, col: 3 },
+        { row: 1, col: 0 },
+        { row: 1, col: 1 },
+        { row: 1, col: 3 },
+        { row: 2, col: 0 },
+        { row: 2, col: 1 },
+        { row: 2, col: 2 },
+        { row: 2, col: 3 },
+        { row: 3, col: 0 },
+        { row: 3, col: 1 },
+        { row: 3, col: 2 },
+      ]);
+    });
+
+    it('should return no cells for completed games with a winner or draw', () => {
+      const winningGame: Game = {
+        ...initializeGame(4),
+        moves: [
+          { row: 0, col: 0, player: 'X' },
+          { row: 1, col: 0, player: 'O' },
+          { row: 0, col: 1, player: 'X' },
+          { row: 1, col: 1, player: 'O' },
+          { row: 0, col: 2, player: 'X' },
+          { row: 1, col: 2, player: 'O' },
+          { row: 0, col: 3, player: 'X' },
+        ],
+        winner: 'X',
+        isCompleted: true,
+      };
+      const drawGame: Game = {
+        ...initializeGame(3),
+        moves: [
+          { row: 0, col: 0, player: 'X' },
+          { row: 0, col: 1, player: 'O' },
+          { row: 0, col: 2, player: 'X' },
+          { row: 1, col: 0, player: 'X' },
+          { row: 1, col: 1, player: 'O' },
+          { row: 1, col: 2, player: 'O' },
+          { row: 2, col: 0, player: 'O' },
+          { row: 2, col: 1, player: 'X' },
+          { row: 2, col: 2, player: 'X' },
+        ],
+        isDraw: true,
+        isCompleted: true,
+      };
+
+      expect(getAvailableMoves(winningGame)).toEqual([]);
+      expect(getAvailableMoves(drawGame)).toEqual([]);
     });
   });
 
