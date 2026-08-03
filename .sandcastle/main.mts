@@ -19,13 +19,10 @@ const planSchema = z.object({
 // by a later Paperclip dispatch after QA feedback.
 const MAX_ITERATIONS = 1;
 const model = sandcastle.sandcastleEnv("SANDCASTLE_MODEL", "gpt-5.5");
-const hooks = {
-  sandbox: {
-    // The project uses a local file: Sandcastle dependency, which npm ci rejects
-    // when sandbox resolution differs. Avoid mutating the shared lockfile.
-    onSandboxReady: [{ command: "npm install --package-lock=false", timeoutMs: 300_000 }],
-  },
-};
+// The host dependency tree is copied into task worktrees. Do not run npm install
+// in each sandbox: this project uses a local file: Sandcastle dependency, and
+// installs can both rewrite the shared lockfile and exceed the hook timeout.
+const hooks = {};
 const copyToWorktree = ["node_modules"];
 const targetBranch = process.env.AFK_BASE_BRANCH ?? "develop";
 const issueKey =
