@@ -21,7 +21,7 @@ const MAX_ITERATIONS = 1;
 const model = sandcastle.sandcastleEnv("SANDCASTLE_MODEL", "gpt-5.5");
 const hooks = {
   sandbox: {
-    onSandboxReady: [{ command: "npm install", timeoutMs: 300_000 }],
+    onSandboxReady: [{ command: "npm ci", timeoutMs: 300_000 }],
   },
 };
 const copyToWorktree = ["node_modules"];
