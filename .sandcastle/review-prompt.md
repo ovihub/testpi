@@ -38,9 +38,16 @@ Review the code changes on branch `{{BRANCH}}` and improve code clarity, consist
    - Remove helpful abstractions that improve code organization
    - Make the code harder to debug or extend
 
-5. **Apply project standards**: Follow the coding standards defined in @.sandcastle/CODING_STANDARDS.md
+5. **Browser review for UI changes**: When the diff affects a user-facing page, component, interaction, route, or accessibility behavior:
+   - Start the application bound to `0.0.0.0` and wait for it to become ready.
+   - Use the configured Playwright MCP tools to exercise the changed flow. The browser is in a separate container, so navigate to the sandbox hostname (`hostname`) and app port, never `localhost`.
+   - Inspect the accessibility snapshot, browser console, and failed network requests.
+   - Fix issues you find, rerun the relevant checks, and report the tested flow and outcome in your completion response.
+   - If the preview cannot be reached, state that clearly; do not claim browser validation.
 
-6. **Preserve functionality**: Never change what the code does - only how it does it. All original features, outputs, and behaviors must remain intact.
+6. **Apply project standards**: Follow the coding standards defined in @.sandcastle/CODING_STANDARDS.md
+
+7. **Preserve functionality**: Never change what the code does - only how it does it. All original features, outputs, and behaviors must remain intact.
 
 # EXECUTION
 

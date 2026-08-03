@@ -4,7 +4,7 @@ Here are the open issues in the repo:
 
 <issues-json>
 
-!`gh issue list --state open --label Sandcastle --limit 100 --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'`
+!`gh issue list --state open --label Sandcastle --label afk:ready --limit 100 --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'`
 
 </issues-json>
 
@@ -23,6 +23,14 @@ An issue B is **blocked by** issue A if:
 An issue is **unblocked** if it has zero blocking dependencies on other open issues.
 
 For each unblocked issue, assign a branch name using the exact format `sandcastle/issue-{id}` (no slug or other suffix). This must be deterministic so that re-planning the same issue always produces the same branch name and accumulated progress is preserved.
+
+Before outputting the plan, claim every selected issue by adding the `afk:running` label:
+
+```bash
+gh issue edit <id> --add-label afk:running
+```
+
+Do not remove `afk:ready`; the integrator moves successfully integrated work to `afk:review` after validation and push.
 
 # OUTPUT
 

@@ -1,109 +1,62 @@
-// Parallel Planner with Review — four-phase orchestration loop
+// Parallel Planner with Review — AFK integration loop
 //
-// This template drives a multi-phase workflow:
-//   Phase 1 (Plan):             An opus agent analyzes open issues, builds a
-//                               dependency graph, and outputs a <plan> JSON
-//                               listing unblocked issues with branch names.
-//   Phase 2 (Execute + Review): For each issue, a sandbox is created via
-//                               createSandbox(). The implementer runs first
-//                               (100 iterations). If it produces commits, a
-//                               reviewer runs in the same sandbox on the same
-//                               branch (1 iteration). All issue pipelines run
-//                               concurrently via Promise.allSettled().
-//   Phase 3 (Merge):            A single agent merges all completed branches
-//                               into the current branch.
-//
-// The outer loop repeats up to MAX_ITERATIONS times so that newly unblocked
-// issues are picked up after each round of merges.
-//
-// Usage:
-//   npx tsx .sandcastle/main.mts
-// Or add to package.json:
-//   "scripts": { "sandcastle": "npx tsx .sandcastle/main.mts" }
+// Phase 1: plans the currently eligible GitHub issues.
+// Phase 2: implements and reviews each unblocked issue in an isolated sandbox.
+// Phase 3: integrates successful branches into one pushed branch for Paperclip QA.
 
 import * as sandcastle from "@ai-hero/sandcastle";
 import { docker } from "@ai-hero/sandcastle/sandboxes/docker";
 import { z } from "zod";
 
-// The planner emits its plan as JSON inside <plan> tags; Output.object extracts
-// and validates it against this schema. We use Zod here, but any Standard
-// Schema validator works just as well — Valibot, ArkType, etc. See
-// https://standardschema.dev.
 const planSchema = z.object({
   issues: z.array(
     z.object({ id: z.string(), title: z.string(), branch: z.string() }),
   ),
 });
 
-// ---------------------------------------------------------------------------
-// Configuration
-// ---------------------------------------------------------------------------
-
-// Maximum number of plan→execute→merge cycles before stopping.
-// Raise this if your backlog is large; lower it for a quick smoke-test run.
-const MAX_ITERATIONS = 10;
-
-// The scaffolded model is the fallback; override it in .sandcastle/.env with
-// SANDCASTLE_MODEL without editing this file.
+// One dispatch creates one reviewable integration branch. Rework is scheduled
+// by a later Paperclip dispatch after QA feedback.
+const MAX_ITERATIONS = 1;
 const model = sandcastle.sandcastleEnv("SANDCASTLE_MODEL", "gpt-5.5");
-
-// Hooks run inside the sandbox before the agent starts each iteration.
-// npm install ensures the sandbox always has fresh dependencies.
 const hooks = {
   sandbox: {
     onSandboxReady: [{ command: "npm install", timeoutMs: 300_000 }],
   },
 };
-
-// Copy node_modules from the host into the worktree before each sandbox
-// starts. Avoids a full npm install from scratch; the hook above handles
-// platform-specific binaries and any packages added since the last copy.
 const copyToWorktree = ["node_modules"];
+const targetBranch = process.env.AFK_BASE_BRANCH ?? "develop";
+const issueKey =
+  process.env.PAPERCLIP_ISSUE_ID?.slice(0, 8) ?? Date.now().toString();
+const integrationBranch = `sandcastle/run-${issueKey}`;
 
-// ---------------------------------------------------------------------------
-// Main loop
-// ---------------------------------------------------------------------------
+const sandbox = () =>
+  docker({
+    network: "playwright-mcp_default",
+    mounts: [
+      {
+        hostPath: "~/.pi/agent",
+        sandboxPath: "/home/agent/.pi/agent",
+      },
+    ],
+  });
 
 for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
   console.log(`\n=== Iteration ${iteration}/${MAX_ITERATIONS} ===\n`);
 
-  // -------------------------------------------------------------------------
-  // Phase 1: Plan
-  //
-  // The planning agent (opus, for deeper reasoning) reads the open issue list,
-  // builds a dependency graph, and selects the issues that can be worked in
-  // parallel right now (i.e., no blocking dependencies on other open issues).
-  //
-  // It outputs a <plan> JSON block — Output.object parses and validates it.
-  // -------------------------------------------------------------------------
   const plan = await sandcastle.run({
     hooks,
-    sandbox: docker({
-        mounts: [
-          {
-            hostPath: "~/.pi/agent",
-            sandboxPath: "/home/agent/.pi/agent",
-          },
-        ],
-      }),
+    sandbox: sandbox(),
     name: "planner",
-    // One iteration is enough: the planner just needs to read and reason,
-    // not write code. (Structured output requires maxIterations: 1.)
     maxIterations: 1,
-    // Opus for planning: dependency analysis benefits from deeper reasoning.
     agent: sandcastle.pi(model),
     promptFile: "./.sandcastle/plan-prompt.md",
-    // Extract and validate the <plan> JSON into a typed object. Throws
-    // StructuredOutputError if the tag is missing, the JSON is malformed, or
-    // validation fails — which aborts the loop.
     output: sandcastle.Output.object({ tag: "plan", schema: planSchema }),
   });
 
   const issues = plan.output.issues;
-
   if (issues.length === 0) {
-    // No unblocked work — either everything is done or everything is blocked.
-    console.log("No unblocked issues to work on. Exiting.");
+    console.log("No unblocked AFK work. Exiting.");
+    console.log('PAPERCLIP_RESULT_JSON={"status":"no_work","issues":[]}');
     break;
   }
 
@@ -114,35 +67,17 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
     console.log(`  ${issue.id}: ${issue.title} → ${issue.branch}`);
   }
 
-  // -------------------------------------------------------------------------
-  // Phase 2: Execute + Review
-  //
-  // For each issue, create a sandbox via createSandbox() so the implementer
-  // and reviewer share the same sandbox instance per branch. The implementer
-  // runs first; if it produces commits, the reviewer runs in the same sandbox.
-  //
-  // Promise.allSettled means one failing pipeline doesn't cancel the others.
-  // -------------------------------------------------------------------------
-
   const settled = await Promise.allSettled(
     issues.map(async (issue) => {
-      const sandbox = await sandcastle.createSandbox({
+      const taskSandbox = await sandcastle.createSandbox({
         branch: issue.branch,
-        sandbox: docker({
-        mounts: [
-          {
-            hostPath: "~/.pi/agent",
-            sandboxPath: "/home/agent/.pi/agent",
-          },
-        ],
-      }),
+        sandbox: sandbox(),
         hooks,
         copyToWorktree,
       });
 
       try {
-        // Run the implementer
-        const implement = await sandbox.run({
+        const implement = await taskSandbox.run({
           name: "implementer",
           maxIterations: 100,
           agent: sandcastle.pi(model),
@@ -154,46 +89,39 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
           },
         });
 
-        // Only review if the implementer produced commits
-        if (implement.commits.length > 0) {
-          const review = await sandbox.run({
-            name: "reviewer",
-            maxIterations: 1,
-            agent: sandcastle.pi(model),
-            promptFile: "./.sandcastle/review-prompt.md",
-            promptArgs: {
-              BRANCH: issue.branch,
-            },
-          });
+        if (implement.commits.length === 0) return implement;
 
-          // Merge commits from both runs so the merge phase sees all of them.
-          // Each sandbox.run() only returns commits from its own run.
-          return {
-            ...review,
-            commits: [...implement.commits, ...review.commits],
-          };
-        }
+        const review = await taskSandbox.run({
+          name: "reviewer",
+          maxIterations: 1,
+          agent: sandcastle.pi(model),
+          promptFile: "./.sandcastle/review-prompt.md",
+          promptArgs: {
+            BRANCH: issue.branch,
+            TARGET_BRANCH: targetBranch,
+          },
+        });
 
-        return implement;
+        return {
+          ...review,
+          commits: [...implement.commits, ...review.commits],
+        };
       } finally {
-        await sandbox.close();
+        await taskSandbox.close();
       }
     }),
   );
 
-  // Log any agents that threw (network error, sandbox crash, etc.).
-  for (const [i, outcome] of settled.entries()) {
+  for (const [index, outcome] of settled.entries()) {
     if (outcome.status === "rejected") {
       console.error(
-        `  ✗ ${issues[i]!.id} (${issues[i]!.branch}) failed: ${outcome.reason}`,
+        `  ✗ ${issues[index]!.id} (${issues[index]!.branch}) failed: ${outcome.reason}`,
       );
     }
   }
 
-  // Only pass branches that actually produced commits to the merge phase.
-  // An agent that ran successfully but made no commits has nothing to merge.
   const completedIssues = settled
-    .map((outcome, i) => ({ outcome, issue: issues[i]! }))
+    .map((outcome, index) => ({ outcome, issue: issues[index]! }))
     .filter(
       (entry) =>
         entry.outcome.status === "fulfilled" &&
@@ -201,53 +129,44 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
     )
     .map((entry) => entry.issue);
 
-  const completedBranches = completedIssues.map((i) => i.branch);
-
-  console.log(
-    `\nExecution complete. ${completedBranches.length} branch(es) with commits:`,
-  );
-  for (const branch of completedBranches) {
-    console.log(`  ${branch}`);
-  }
-
+  const completedBranches = completedIssues.map((issue) => issue.branch);
   if (completedBranches.length === 0) {
-    // All agents ran but none made commits — nothing to merge this cycle.
-    console.log("No commits produced. Nothing to merge.");
+    console.log("No commits produced. Nothing to integrate.");
+    console.log('PAPERCLIP_RESULT_JSON={"status":"no_work","issues":[]}');
     continue;
   }
 
-  // -------------------------------------------------------------------------
-  // Phase 3: Merge
-  //
-  // One agent merges all completed branches into the current branch,
-  // resolving any conflicts and running tests to confirm everything works.
-  //
-  // The {{BRANCHES}} and {{ISSUES}} prompt arguments are lists that the agent
-  // uses to know which branches to merge and which issues to close.
-  // -------------------------------------------------------------------------
   await sandcastle.run({
     hooks,
-    sandbox: docker({
-        mounts: [
-          {
-            hostPath: "~/.pi/agent",
-            sandboxPath: "/home/agent/.pi/agent",
-          },
-        ],
-      }),
-    name: "merger",
+    sandbox: sandbox(),
+    name: "integrator",
+    branchStrategy: { type: "branch", branch: integrationBranch },
     maxIterations: 1,
     agent: sandcastle.pi(model),
     promptFile: "./.sandcastle/merge-prompt.md",
     promptArgs: {
-      // A markdown list of branch names, one per line.
-      BRANCHES: completedBranches.map((b) => `- ${b}`).join("\n"),
-      // A markdown list of issue IDs and titles, one per line.
-      ISSUES: completedIssues.map((i) => `- ${i.id}: ${i.title}`).join("\n"),
+      BRANCHES: completedBranches.map((branch) => `- ${branch}`).join("\n"),
+      ISSUES: completedIssues
+        .map((issue) => `- ${issue.id}: ${issue.title}`)
+        .join("\n"),
+      INTEGRATION_BRANCH: integrationBranch,
+      TARGET_BRANCH: targetBranch,
     },
   });
 
-  console.log("\nBranches merged.");
+  console.log("Integration branch pushed for QA.");
+  console.log(
+    `PAPERCLIP_RESULT_JSON=${JSON.stringify({
+      status: "review_ready",
+      integrationBranch,
+      targetBranch,
+      issues: completedIssues.map(({ id, title, branch }) => ({
+        id,
+        title,
+        branch,
+      })),
+    })}`,
+  );
 }
 
 console.log("\nAll done.");
