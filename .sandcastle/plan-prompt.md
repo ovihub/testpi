@@ -24,13 +24,18 @@ An issue is **unblocked** if it has zero blocking dependencies on other open iss
 
 For each unblocked issue, assign a branch name using the exact format `sandcastle/issue-{id}` (no slug or other suffix). This must be deterministic so that re-planning the same issue always produces the same branch name and accumulated progress is preserved.
 
-Before outputting the plan, claim every selected issue by adding the `afk:running` label:
+AFK state labels are mutually exclusive. Keep the routing label `Sandcastle`, but every issue must have exactly one of `afk:ready`, `afk:running`, `afk:review`, `afk:blocked`, or `afk:done`.
+
+Before outputting the plan, claim every selected issue by removing all other AFK state labels and adding only `afk:running`:
 
 ```bash
+for label in afk:ready afk:review afk:blocked afk:done; do
+  gh issue edit <id> --remove-label "$label" 2>/dev/null || true
+done
 gh issue edit <id> --add-label afk:running
 ```
 
-Do not remove `afk:ready`; the integrator moves successfully integrated work to `afk:review` after validation and push.
+The integrator moves successfully integrated work to the sole `afk:review` state after validation and push.
 
 # OUTPUT
 

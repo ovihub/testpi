@@ -18,14 +18,12 @@ Branches to integrate:
    - `npm run typecheck`
    - `npm test -- --runInBand`
    - `npm run build`
-5. If any merge or validation step fails, stop. Do not push a partial integration branch.
+5. If any merge or validation step fails, do not push a partial integration branch. For every affected GitHub Issue, remove every other `afk:*` state label and add only `afk:blocked`, then stop with the concrete failure.
 6. Push the completed integration branch:
    ```bash
    git push --set-upstream origin {{INTEGRATION_BRANCH}}
    ```
-7. For each integrated issue, update GitHub labels:
-   - remove `afk:ready` and `afk:running` when present;
-   - add `afk:review`.
+7. For each integrated issue, update GitHub labels. Keep `Sandcastle`, remove `afk:ready`, `afk:running`, `afk:blocked`, and `afk:done`, then add only `afk:review`.
 
 # GOVERNANCE
 
