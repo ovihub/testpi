@@ -187,12 +187,8 @@ export function getRandomMove(game: Game): CellPosition | null {
     return null;
   }
 
-  return getRandomMoveFromCells(availableMoves);
-}
-
-function getRandomMoveFromCells(cells: CellPosition[]): CellPosition {
-  const randomIndex = Math.floor(Math.random() * cells.length);
-  return cells[randomIndex];
+  const randomIndex = Math.floor(Math.random() * availableMoves.length);
+  return availableMoves[randomIndex];
 }
 
 function getEmptyCells(grid: CellValue[][], gridSize: GridSize): CellPosition[] {

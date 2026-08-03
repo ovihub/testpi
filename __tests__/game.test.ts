@@ -1,14 +1,14 @@
-import { 
-  createEmptyGrid, 
-  checkWinner, 
-  isDraw, 
-  makeMove, 
+import {
+  createEmptyGrid,
+  checkWinner,
+  isDraw,
+  makeMove,
   makePlayerMove,
-  initializeGame, 
+  initializeGame,
   getGameState,
   getRandomMove,
   getRandomMoveForPlayer,
-  getAvailableMoves
+  getAvailableMoves,
 } from '../lib/game';
 import { Game, Player, GridSize, CellValue } from '../lib/types';
 
