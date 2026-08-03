@@ -156,6 +156,7 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
   const integrationResult = await sandcastle.run({
     hooks,
     sandbox: sandbox(),
+    copyToWorktree,
     name: "integrator",
     branchStrategy: { type: "branch", branch: integrationBranch },
     maxIterations: 1,
