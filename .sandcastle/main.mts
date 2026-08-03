@@ -157,7 +157,6 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
         .map((issue) => `- ${issue.id}: ${issue.title}`)
         .join("\n"),
       INTEGRATION_BRANCH: integrationBranch,
-      TARGET_BRANCH: targetBranch,
     },
   });
 
