@@ -37,6 +37,16 @@ const branchHasCommitsBeyondTarget = (branch: string): boolean =>
     10,
   ) > 0;
 
+const remoteBranchExists = (branch: string): boolean => {
+  try {
+    return execFileSync("git", ["ls-remote", "--heads", "origin", branch], {
+      encoding: "utf8",
+    }).trim().length > 0;
+  } catch {
+    return false;
+  }
+};
+
 const sandbox = () =>
   docker({
     network: "playwright-mcp_default",
@@ -143,7 +153,7 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
     continue;
   }
 
-  await sandcastle.run({
+  const integrationResult = await sandcastle.run({
     hooks,
     sandbox: sandbox(),
     name: "integrator",
@@ -159,6 +169,15 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
       INTEGRATION_BRANCH: integrationBranch,
     },
   });
+
+  if (
+    integrationResult.completionSignal !== "COMPLETE" ||
+    !remoteBranchExists(integrationBranch)
+  ) {
+    throw new Error(
+      `Integration did not complete and push ${integrationBranch} (completion signal: ${integrationResult.completionSignal ?? "none"}).`,
+    );
+  }
 
   console.log("Integration branch pushed for QA.");
   console.log(
