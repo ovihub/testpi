@@ -172,7 +172,7 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
   });
 
   if (
-    integrationResult.completionSignal !== "COMPLETE" ||
+    !integrationResult.completionSignal?.includes("COMPLETE") ||
     !remoteBranchExists(integrationBranch)
   ) {
     throw new Error(
