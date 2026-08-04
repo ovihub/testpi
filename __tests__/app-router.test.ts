@@ -114,6 +114,15 @@ describe('Next.js App Router structure', () => {
     expect(client).toContain('</main>');
   });
 
+  it('uses modern Tailwind surfaces with visible focus states for the refreshed game UI', () => {
+    const client = readProjectFile('app/TicTacToeClient.tsx');
+
+    expect(client).toContain('from-slate-950 via-indigo-950 to-sky-900');
+    expect(client).toContain('backdrop-blur');
+    expect(client).toContain('focus-visible:ring');
+    expect(client).toContain('Next up');
+  });
+
   it('lets completed history cards restore a saved board', () => {
     const client = readProjectFile('app/TicTacToeClient.tsx');
 
