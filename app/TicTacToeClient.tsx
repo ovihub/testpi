@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   createGridFromMoves,
   getGameState,
@@ -36,7 +36,14 @@ type RecentGamesListProps = {
   onRestoreGame: (game: Game) => void;
 };
 
+type StatusPanelItemProps = {
+  label: string;
+  children: ReactNode;
+};
+
 const EMPTY_GAME_HISTORY_MESSAGE = 'No completed games yet. Finish a match to save it here.';
+const FOCUS_RING_CLASS = 'focus:outline-none focus-visible:ring focus-visible:ring-cyan-200 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950';
+const STATUS_PANEL_LABEL_CLASS = 'text-xs font-semibold uppercase tracking-[0.25em] text-cyan-200';
 
 function getQuickPlayInstructions(gridSize: GridSize): string {
   return `Get ${gridSize} in a row to win. X always starts.`;
@@ -111,6 +118,15 @@ function getHistoryResultLabel(game: Game): HistoryResultLabel {
     label: 'In progress',
     className: 'text-slate-300',
   };
+}
+
+function StatusPanelItem({ label, children }: StatusPanelItemProps) {
+  return (
+    <div className="rounded-2xl bg-white/10 p-4">
+      <p className={STATUS_PANEL_LABEL_CLASS}>{label}</p>
+      {children}
+    </div>
+  );
 }
 
 function RecentGameCard({ game, onRestoreGame }: RecentGameCardProps) {
@@ -245,6 +261,7 @@ export default function TicTacToeClient() {
   const gameHistoryToggleLabel = showGameHistory
     ? HIDE_COMPLETED_GAMES_LABEL
     : `${VIEW_COMPLETED_GAMES_LABEL} (${gameHistory.length})`;
+  const nextUpLabel = state.isCompleted ? 'Game over' : state.currentPlayer;
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-sky-900 flex flex-col text-white">
@@ -263,29 +280,26 @@ export default function TicTacToeClient() {
           </header>
 
           <div className="mb-6 grid gap-3 rounded-3xl border border-white/10 bg-slate-950/60 p-4 shadow-inner shadow-black/30 sm:grid-cols-3">
-            <div className="rounded-2xl bg-white/10 p-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-cyan-200">Status</p>
+            <StatusPanelItem label="Status">
               <p className="mt-2 text-2xl font-bold text-white" role="status" aria-live="polite">
                 {statusMessage}
               </p>
-            </div>
-            <div className="rounded-2xl bg-white/10 p-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-cyan-200">Next up</p>
-              <p className="mt-2 text-2xl font-bold text-white">{state.isCompleted ? 'Game over' : state.currentPlayer}</p>
-            </div>
-            <div className="rounded-2xl bg-white/10 p-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-cyan-200">Board</p>
+            </StatusPanelItem>
+            <StatusPanelItem label="Next up">
+              <p className="mt-2 text-2xl font-bold text-white">{nextUpLabel}</p>
+            </StatusPanelItem>
+            <StatusPanelItem label="Board">
               <p className="mt-2 text-2xl font-bold text-white">{game.gridSize} × {game.gridSize}</p>
               <p className="mt-1 text-sm text-slate-300">
                 {getQuickPlayInstructions(game.gridSize)}
               </p>
-            </div>
+            </StatusPanelItem>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
             <button
               onClick={resetGame}
-              className="rounded-2xl bg-cyan-300 px-6 py-3 font-bold text-slate-950 shadow-lg shadow-cyan-950/30 transition-all hover:-translate-y-0.5 hover:bg-cyan-200 focus:outline-none focus-visible:ring focus-visible:ring-cyan-200 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+              className={`rounded-2xl bg-cyan-300 px-6 py-3 font-bold text-slate-950 shadow-lg shadow-cyan-950/30 transition-all hover:-translate-y-0.5 hover:bg-cyan-200 ${FOCUS_RING_CLASS}`}
             >
               New Game
             </button>
@@ -325,7 +339,7 @@ export default function TicTacToeClient() {
                       onClick={() => handleCellClick(row, col)}
                       disabled={isCellDisabled}
                       aria-label={getCellAriaLabel(row, col, value)}
-                      className={`aspect-square w-full max-w-[80px] sm:max-w-[100px] mx-auto flex items-center justify-center text-3xl sm:text-5xl font-black rounded-2xl shadow-lg shadow-black/20 transition-all duration-200 focus:outline-none focus-visible:ring focus-visible:ring-cyan-200 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${getCellClass(value, isCellDisabled)}`}
+                      className={`aspect-square w-full max-w-[80px] sm:max-w-[100px] mx-auto flex items-center justify-center text-3xl sm:text-5xl font-black rounded-2xl shadow-lg shadow-black/20 transition-all duration-200 ${FOCUS_RING_CLASS} ${getCellClass(value, isCellDisabled)}`}
                     >
                       {value}
                     </button>
@@ -338,7 +352,7 @@ export default function TicTacToeClient() {
           <div className="mt-6 sm:mt-8 text-center">
             <button
               onClick={() => setShowGameHistory(prevShowGameHistory => !prevShowGameHistory)}
-              className="rounded-full px-4 py-2 font-semibold text-cyan-100 transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring focus-visible:ring-cyan-200 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+              className={`rounded-full px-4 py-2 font-semibold text-cyan-100 transition-colors hover:bg-white/10 hover:text-white ${FOCUS_RING_CLASS}`}
               aria-expanded={showGameHistory}
               aria-controls={COMPLETED_GAMES_HISTORY_ID}
             >
